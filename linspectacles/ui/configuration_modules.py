@@ -328,6 +328,22 @@ class ModulesConfigurationHost:
             return
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.module_registry.store)))
 
+    def _install_module_archive(self, filename):
+        if not self._ensure_manual_location_confirmed():
+            return False
+        result = self._install_component_archive(filename, expected_kind="module")
+        if result is None:
+            return False
+        _kind, manifest, _updating = result
+        self.changed = True
+        self.refresh_modules()
+        for row in range(self.module_table.rowCount()):
+            item = self.module_table.item(row, 0)
+            if item and item.data(Qt.ItemDataRole.UserRole) == manifest.module_id:
+                self.module_table.selectRow(row)
+                break
+        return True
+
     def add_module(self):
         if not self._ensure_manual_location_confirmed():
             return
@@ -337,38 +353,8 @@ class ModulesConfigurationHost:
             "",
             "LinSpectacles Module (*.zip);;ZIP Archives (*.zip)",
         )
-        if not filename:
-            return
-        trust = QMessageBox.question(
-            self,
-            "Add Hub Module",
-            "Hub Modules contain executable Python code that runs inside the LinSpectacles host when enabled. "
-            "Only add a module you trust. A newly installed logical module starts disabled. If the same logical "
-            "module is already enabled from another source, the Preferred Component Source setting determines "
-            "which installed implementation runs.\n\nContinue with this archive?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if trust != QMessageBox.StandardButton.Yes:
-            return
-        try:
-            existing_ids = {m.module_id for m in self.module_registry.manifests.values()}
-            manifest = self.module_registry.install_zip(filename)
-            if manifest.module_id not in existing_ids:
-                self.config.set_module_enabled(manifest.module_id, False)
-            order = self.config.module_order
-            if manifest.module_id not in order:
-                order.append(manifest.module_id)
-                self.config.module_order = order
-            self.changed = True
-            self.refresh_modules()
-            for row in range(self.module_table.rowCount()):
-                item = self.module_table.item(row, 0)
-                if item and item.data(Qt.ItemDataRole.UserRole) == manifest.module_id:
-                    self.module_table.selectRow(row)
-                    break
-        except Exception as exc:
-            QMessageBox.critical(self, "Add Hub Module", str(exc))
+        if filename:
+            self._install_module_archive(filename)
 
     def remove_module(self):
         instance_id = self.selected_module_copy_id()

@@ -10,7 +10,7 @@
 
 LinSpectacles is a modular Linux inspection ecosystem built around focused, read-only inspection utilities. Standalone-capable **applets** inspect Linux subsystems independently; **LinSpectacles Hub** provides an optional integrated workbench for discovering, organizing and using them together; optional **Hub Modules** extend the workbench itself.
 
-Current Hub release: **0.2.3**
+Current Hub release: **0.3.0**
 
 Repository: <https://github.com/linspectacles/linspectacles-hub>
 
@@ -40,6 +40,7 @@ The Hub source release is deliberately **Hub-only**: applet and Hub Module paylo
 - Standalone-capable applets remain independently usable outside the Hub.
 - **Launch Standalone...** for the active embedded applet.
 - Manifest-first discovery: applet/module metadata is read without importing component Python code.
+- ZIP installation and version-aware updates for User applets and Hub Modules through Configuration or Dashboard/sidebar drag-and-drop.
 - Optional **lazy loading** so enabled applets are imported only when first opened.
 - Built-in **Dashboard** reports host-known state without triggering applet scans.
 - **Inspection Coverage** with Enabled Only and Loaded Only filters.
@@ -93,6 +94,7 @@ The Hub has no Help or Tools menu. **F1** opens Hub documentation. **Configurati
 | `Ctrl+.` | Next applet |
 | `Ctrl+F` | Focus applet search |
 | `Ctrl+W` | Dashboard |
+| `Ctrl+Shift+/` | Open Configuration... |
 | `F5` | Launch active applet standalone |
 | `F1` | Hub documentation |
 | `Shift+F1` | What's This? when provided by Encyclopedia |
@@ -118,23 +120,29 @@ User storage is not an independent folder preference:
 
 The current Fedora package-managed provider reads RPM applets from `/usr/libexec/linspectacles/applets/` (or the packaged system root). LinSpectacles does not silently scan other manual stores.
 
-If User and Package-managed sources both contain the same logical applet ID, **both copies remain discovered and visible in Configuration**. Ordinary sidebar navigation shows the enabled copy from the global **Prefer User / Prefer Package-managed** setting. If only one enabled copy exists, that copy is shown regardless of preference. Versions are never compared and no persistent applet registry is created.
+If User and Package-managed sources both contain the same logical applet ID, **both copies remain discovered and visible in Configuration**. Ordinary sidebar navigation shows the enabled copy from the global **Prefer User / Prefer Package-managed** setting. If only one enabled copy exists, that copy is shown regardless of preference. Version numbers do not determine which installed copy is used, and no persistent applet registry is created.
 
-A normal User applet looks like:
+A normal User applet with a nested implementation looks like:
 
 ```text
 <user-root>/applets/my_applet/
   applet.json
   __init__.py
-  applet.py
   standalone.py
+  my_applet/
+    __init__.py
+    applet.py
 ```
 
 ### Applet management
 
 Use **Configuration... → Applets** to inspect discovered copies and manage the runtime-owned User source. The Hub-owned page includes permanent applet search; `Ctrl+F` focuses search, and type-to-search works from Dashboard/sidebar navigation contexts without requiring Applet Organizer.
 
-**Add Applet...**, drag-and-drop installation, **Remove**, and **Open User Applets Folder** operate only on the active User source. Package-managed applets remain visible but are package-provider owned and cannot be deleted by LinSpectacles.
+**Add Applet...**, ZIP drag-and-drop installation and updates, **Remove**, and **Open User Applets Folder** operate only on the active User source. Package-managed applets remain visible but are package-provider owned and cannot be replaced or deleted by LinSpectacles.
+
+Applet and Hub Module ZIP archives can be installed or updated by dragging them onto the Hub Dashboard or sidebar, without opening Configuration. The corresponding **Configuration → Applets** and **Configuration → Modules** pages also accept ZIP drops, alongside **Add Applet...** and **Add Module...**.
+
+When the same logical component is already installed in the User store, only a newer incoming version can be offered as an update; equal or older versions are refused. After confirmation, the Hub validates and stages the archive before replacing the User copy, retains Hub settings and attempts rollback if replacement fails. Restart the Hub to activate updated code. Package-managed copies are never replaced.
 
 For source builds, **Configuration → Runtime** can migrate the Hub between Portable and Integrated. Configuration is copied to the target runtime; manual applets/modules may be copied optionally; existing destination component folders are never overwritten; the old side is left intact; desktop integration is removed/created as appropriate; and the Hub restarts using the target paths.
 
@@ -217,7 +225,7 @@ On Fedora, the included build script creates the RPM/SRPM artifacts used for COP
 
 ## Current release
 
-**0.2.3** corrects Hub window-title ownership: the desktop application identity remains **LinSpectacles Hub**, while the active Hub window title now reports only its current context, allowing the desktop shell to present **Dashboard — LinSpectacles Hub** or **Applet Name — LinSpectacles Hub** without duplicating the application name. Configuration follows the same context-only title rule.
+**0.3.0** is a documentation-only corrective release clarifying ZIP installation and version-aware updates for User-installed applets and Hub Modules, introduced in 0.2.7–0.2.8. It documents the Configuration and Dashboard/sidebar entry points, newer-version-only updates, staging and rollback protection, preserved Hub settings and restart-required activation. Package-managed copies remain unchanged.
 
 ## Configuration storage
 

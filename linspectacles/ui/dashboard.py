@@ -93,7 +93,7 @@ class DashboardHost:
 
         description = QLabel(
             "A portable, modular environment for read-only Linux inspection. "
-            "The Dashboard reports Suite and session context without running applet scans."
+            "The Dashboard reports Hub and session context without running applet scans."
         )
         description.setWordWrap(True)
         description.setStyleSheet("color:#c8c8c8;")
@@ -338,6 +338,6 @@ class DashboardHost:
         self.update_dashboard()
         self.stack.setCurrentWidget(self.pages[DASHBOARD_ID])
         self._set_context_window_title("Dashboard")
-        self.status_lbl.setText("Status: Active View: Dashboard")
+        self.status_lbl.setText("Active View: Dashboard")
         self.module_events.emit("selection.changed", applet_id=None, label="Dashboard")
 

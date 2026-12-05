@@ -1,5 +1,5 @@
 Name:           linspectacles-hub
-Version:        0.2.3
+Version:        0.3.0
 Release:        1%{?dist}
 Summary:        Linux Inspection Suite
 License:        GPL-3.0-or-later
@@ -70,6 +70,31 @@ appstreamcli validate --no-net "%{buildroot}%{_metainfodir}/io.github.linspectac
 %{_metainfodir}/io.github.linspectacles.LinSpectacles.metainfo.xml
 
 %changelog
+* Sat Nov 28 2026 brunonlinespace - 0.3.0-1
+- Correct documentation for ZIP install/update, User-version comparison and the supported nested applet package layout.
+- No application runtime or styling changes.
+
+* Sat Nov 28 2026 brunonlinespace - 0.2.8-1
+- Add staged, rollback-protected updates for newer User applets and Hub Modules from ZIP via existing installation entry points.
+- Preserve User settings and package-managed components; require Hub restart to activate updated code.
+
+* Sat Nov 28 2026 brunonlinespace - 0.2.7-1
+- Add ZIP drag-and-drop applet and Hub Module installation on the Hub Dashboard/sidebar and Configuration component pages.
+- Reuse existing User-store validation, confirmation, enablement and preference rules.
+
+* Sun Nov 22 2026 brunonlinespace - 0.2.7-1
+- Restore the 0.2.3 Hub stylesheet implementation and remove the 0.2.5 independent-window styling hook.
+- Retain all other 0.2.5 functionality and chooser call sites.
+
+* Sun Nov 22 2026 brunonlinespace - 0.2.5-1
+- Keep file and folder choosers outside Hub stylesheet scope while styling independent module and applet windows.
+- No changes to applet/module chooser call sites or unrelated Hub behaviour.
+
+* Sun Nov 22 2026 brunonlinespace - 0.2.4-1
+- Restore application-wide Hub styling for module and independent windows while preserving unparented native chooser calls.
+- Remove redundant Hub status prefixes; correct Dashboard wording; add Configuration shortcut and Hub Applets heading.
+- Update the authorised root README version and shortcut entry.
+
 * Tue Nov 17 2026 brunonlinespace - 0.2.3-1
 - Scope the Hub stylesheet to the Hub window, leaving native file and folder choosers unstyled.
 - Use unparented native choosers for Add Applet, Add Module and User Component Location.

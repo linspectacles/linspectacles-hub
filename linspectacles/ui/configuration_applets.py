@@ -248,48 +248,45 @@ class AppletsConfigurationHost:
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.registry.store)))
 
     def _install_applet_archive(self, filename):
-        filename = str(filename or "")
-        if not filename:
-            return False
         if not self._ensure_manual_location_confirmed():
             return False
-        trust = QMessageBox.question(
-            self,
-            "Add Applet",
-            "LinSpectacles applets contain executable Python code. Only add an applet you trust.\n\nContinue with this archive?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if trust != QMessageBox.StandardButton.Yes:
+        result = self._install_component_archive(filename, expected_kind="applet")
+        if result is None:
             return False
-        try:
-            manifest = self.registry.install_zip(filename)
-            self.config.set_applet_enabled(manifest.instance_id, True, manifest.applet_id)
-            self.changed = True
-            self.refresh_applets()
-            return True
-        except Exception as exc:
-            QMessageBox.critical(self, "Add Applet", str(exc))
-            return False
+        self.changed = True
+        self.refresh_applets()
+        return True
+
+    def _configuration_drop_kind(self):
+        index = self.tabs.currentIndex()
+        if index == self.applets_tab_index:
+            return "applet"
+        if index == self.modules_tab_index:
+            return "module"
+        return None
 
     def dragEnterEvent(self, event):
-        if self.tabs.currentIndex() != self.applets_tab_index:
-            super().dragEnterEvent(event)
-            return
-        urls = event.mimeData().urls() if event.mimeData().hasUrls() else []
-        paths = [url.toLocalFile() for url in urls if url.isLocalFile()]
-        if len(paths) == 1 and paths[0].lower().endswith(".zip"):
+        if self._configuration_drop_kind() and self._single_dropped_zip(event):
             event.acceptProposedAction()
             return
         super().dragEnterEvent(event)
 
+    def dragMoveEvent(self, event):
+        if self._configuration_drop_kind() and self._single_dropped_zip(event):
+            event.acceptProposedAction()
+            return
+        super().dragMoveEvent(event)
+
     def dropEvent(self, event):
-        if self.tabs.currentIndex() == self.applets_tab_index and event.mimeData().hasUrls():
-            paths = [url.toLocalFile() for url in event.mimeData().urls() if url.isLocalFile()]
-            if len(paths) == 1 and paths[0].lower().endswith(".zip"):
-                if self._install_applet_archive(paths[0]):
-                    event.acceptProposedAction()
-                    return
+        kind = self._configuration_drop_kind()
+        filename = self._single_dropped_zip(event)
+        if kind and filename:
+            if kind == "applet":
+                self._install_applet_archive(filename)
+            else:
+                self._install_module_archive(filename)
+            event.acceptProposedAction()
+            return
         super().dropEvent(event)
 
     def add_applet(self):

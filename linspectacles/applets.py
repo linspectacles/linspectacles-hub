@@ -250,6 +250,12 @@ class AppletRegistry:
             raise ValueError("Installed files did not produce a valid applet in the runtime-owned User store.")
         return manifest
 
+    def update_zip(self, zip_path):
+        """Replace only a newer version of the same runtime-owned User applet."""
+        from .component_update import update_user_component
+        root, component_id = self.validate_zip(zip_path)
+        return update_user_component(self, zip_path, root, component_id, "applet")
+
     def remove(self, instance_id):
         manifest = self.manifests.get(str(instance_id))
         if manifest is None:

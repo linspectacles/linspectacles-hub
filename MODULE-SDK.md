@@ -14,7 +14,7 @@ Examples of appropriate Hub Modules include an Encyclopedia/What's This layer, r
 
 Hub Modules are discovered from exactly two sources: the runtime-owned **User** location and the known immutable **Package-managed/system** location. Source Portable reads/writes `<Hub>/modules/`; Source Integrated and Packaged read/write `${XDG_DATA_HOME:-~/.local/share}/linspectacles/modules/`. The current managed Fedora provider uses `/usr/libexec/linspectacles/modules/`. No other manual locations are scanned.
 
-If both sources contain the same logical module ID, both physical copies remain visible in **Configuration → Modules**, but enablement belongs to the logical module ID only. The global **User / Package-managed** preference selects which installed implementation runs; versions are never compared and both implementations are never loaded simultaneously. Discovery reads `module.json` only. Python is imported **only for the resolved implementation of an enabled logical module**. Package-managed modules remain package-provider owned and are not deleted by the Hub.
+If both sources contain the same logical module ID, both physical copies remain visible in **Configuration → Modules**, but enablement belongs to the logical module ID only. The global **User / Package-managed** preference selects which installed implementation runs; versions do not choose the preferred source, and both implementations are never loaded simultaneously. Updates of an installed User module separately compare versions and only accept a newer incoming version. Discovery reads `module.json` only. Python is imported **only for the resolved implementation of an enabled logical module**. Package-managed modules remain package-provider owned and are not deleted by the Hub.
 
 ## Required files
 
@@ -268,7 +268,7 @@ Users can:
 
 - enable/disable a module;
 - independently show/hide that module's Dashboard contributions;
-- add a module ZIP;
+- add or update a module ZIP through Configuration or Hub Dashboard/sidebar drag-and-drop;
 - remove a module from the runtime-owned User store (Package-managed modules are removed by their package provider);
 - move modules **Up / Down** to persist contribution order;
 - refresh discovery;
@@ -276,7 +276,7 @@ Users can:
 
 A newly user-installed module is always left **disabled**, even if its manifest says `enabled_by_default: true`. This keeps installation and execution as separate trust decisions.
 
-ZIP installation requires one top-level module folder, safe archive paths, a valid `module.json`, a supported API version and the declared entrypoint. Discovery never executes disabled module code.
+ZIP installation requires one top-level module folder, safe archive paths, a valid `module.json`, a supported API version and the declared entrypoint. Updating an existing User module requires a newer incoming version, confirmation and a Hub restart to activate updated code; Package-managed copies are not replaced. Discovery never executes disabled module code.
 
 ## Compatibility rule
 

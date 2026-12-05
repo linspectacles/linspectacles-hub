@@ -1,6 +1,6 @@
 # LinSpectacles Applet SDK
 
-LinSpectacles discovers applets from exactly two filesystem sources: the runtime-owned **User** location and the known immutable **Package-managed/system** location. Source Portable reads/writes `<Hub>/applets/`; Source Integrated and Packaged read/write `${XDG_DATA_HOME:-~/.local/share}/linspectacles/applets/`. The current managed Fedora provider uses `/usr/libexec/linspectacles/applets/`. If both sources expose the same logical applet ID, both copies remain visible in Configuration and keep independent source-qualified runtime identities. Ordinary Hub navigation presents the enabled copy selected by the global User/Package-managed preference; if only one enabled copy remains, that copy is presented. Versions are never compared. Add/Remove/Open Folder affect only the runtime-owned User source. Discovery reads `applet.json` only; Python code is not imported until an enabled applet copy is opened, unless lazy loading is disabled.
+LinSpectacles discovers applets from exactly two filesystem sources: the runtime-owned **User** location and the known immutable **Package-managed/system** location. Source Portable reads/writes `<Hub>/applets/`; Source Integrated and Packaged read/write `${XDG_DATA_HOME:-~/.local/share}/linspectacles/applets/`. The current managed Fedora provider uses `/usr/libexec/linspectacles/applets/`. If both sources expose the same logical applet ID, both copies remain visible in Configuration and keep independent source-qualified runtime identities. Ordinary Hub navigation presents the enabled copy selected by the global User/Package-managed preference; if only one enabled copy remains, that copy is presented. Versions do not determine User/Package-managed source selection. For a User-installed applet update, the incoming version is compared with the installed version; only newer versions are accepted. Add/Update/Remove/Open Folder affect only the runtime-owned User source. Discovery reads `applet.json` only; Python code is not imported until an enabled applet copy is opened, unless lazy loading is disabled.
 
 
 ## Identity
@@ -13,11 +13,19 @@ This distribution uses `linspectacles` as the Suite organisation ID and `brunonl
 <active-applet-store>/my_applet/
   applet.json
   __init__.py
-  applet.py
   standalone.py
+  my_applet/
+    __init__.py
+    applet.py
 ```
 
-A self-contained applet may add any local support modules it needs. It must not import `linspectacles.*`; this keeps applets independently launchable and prevents experiments from coupling themselves to the host.
+For this nested layout, the root `__init__.py` re-exports the factory declared in the manifest:
+
+```python
+from .my_applet.applet import create_applet
+```
+
+The Hub loads the root `__init__.py` when present; the manifest's nested `entrypoint` must also exist. A self-contained applet may add any local support modules it needs. It must not import `linspectacles.*`; this keeps applets independently launchable and prevents experiments from coupling themselves to the host.
 
 ## Manifest
 
@@ -31,7 +39,7 @@ A self-contained applet may add any local support modules it needs. It must not 
   "editor": "brunonlinespace",
   "publisher": "brunonlinespace",
   "order": 100,
-  "entrypoint": "applet.py",
+  "entrypoint": "my_applet/applet.py",
   "factory": "create_applet",
   "standalone": "standalone.py"
 }
@@ -75,9 +83,9 @@ When an applet is active in the Hub, the host exposes **Launch Standalone...** a
 
 Applet file and folder selection should use the platform-native chooser where available so Hub styling does not leak into the dialog. The current Path Inspector convention uses the static `QFileDialog` helpers without parenting the chooser into the embedded applet widget tree, for example `QFileDialog.getOpenFileName(None, ...)` and `QFileDialog.getExistingDirectory(None, ...)`. The applet remains responsible for its own selected path and validation.
 
-## Adding and removing
+## Adding, updating and removing
 
-Users may manually add/remove valid applet folders or use **Configuration... → Applets**. ZIP installation requires one top-level applet directory and a valid manifest. Discovery never executes applet code.
+Users may manually add/remove valid applet folders or use **Configuration... → Applets**. Applet ZIPs can also be installed or updated through Configuration or by dropping them onto the Hub Dashboard/sidebar. ZIP installation requires one top-level applet directory and a valid manifest; an existing User copy can be updated only by a newer version, with confirmation and a Hub restart to activate updated code. Package-managed copies are not replaced. Discovery never executes applet code.
 
 ## Core boundary
 
@@ -85,7 +93,7 @@ Dashboard is the host's only built-in content page. Every bundled inspector util
 
 ## Optional branding asset
 
-An applet may include `icon.png` beside `applet.py`. Official brunonlinespace applets use the LinSpectacles mark for standalone window/application identity. The host does not require or execute the icon during discovery.
+An applet may include `icon.png` beside the nested `my_applet/applet.py`. Official brunonlinespace applets use the LinSpectacles mark for standalone window/application identity. The host does not require or execute the icon during discovery.
 ## Optional host presentation settings
 
 Inspector applets may expose:

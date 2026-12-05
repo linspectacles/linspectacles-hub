@@ -81,7 +81,7 @@ class AppletHost:
                 self, "Launch Standalone", f"Could not launch {manifest.name}."
             )
             return
-        self.status_lbl.setText(f"Status: Launched standalone: {manifest.name}")
+        self.status_lbl.setText(f"Launched standalone: {manifest.name}")
 
     def _show_applet_context_menu(self, position):
         item = self.nav_list.itemAt(position)
@@ -115,7 +115,7 @@ class AppletHost:
             try:
                 handler(bool(active))
             except Exception as exc:
-                self.status_lbl.setText(f"Status: Applet lifecycle warning: {exc}")
+                self.status_lbl.setText(f"Applet lifecycle warning: {exc}")
 
     def _unload_disabled_or_removed(self):
         keep = set(self.manifest_by_id) | {DASHBOARD_ID}
@@ -167,7 +167,7 @@ class AppletHost:
                 lambda hidden, target_id=logical_id: self.config.set_hidden_columns(target_id, hidden),
             )
         except Exception as exc:
-            self.status_lbl.setText(f"Status: Applet settings warning: {exc}")
+            self.status_lbl.setText(f"Applet settings warning: {exc}")
 
     def _apply_preferences_to_loaded_applets(self):
         for applet_id, widget in self.pages.items():
@@ -189,7 +189,7 @@ class AppletHost:
                 "Applet Error",
                 f"Could not load {manifest.name}:\n{exc}",
             )
-            self.status_lbl.setText(f"Status: Failed to load {manifest.name}.")
+            self.status_lbl.setText(f"Failed to load {manifest.name}.")
             return None
         self.stack.addWidget(widget)
         self.pages[applet_id] = widget
@@ -234,7 +234,7 @@ class AppletHost:
         if manifest is not None:
             self._set_context_window_title(manifest.name)
             self.status_lbl.setText(
-                f"Status: Active View: {manifest.name} {manifest.version} · {manifest.source}"
+                f"Active View: {manifest.name} {manifest.version} · {manifest.source}"
             )
             self.module_events.emit(
                 "selection.changed",
@@ -246,7 +246,7 @@ class AppletHost:
 
     def initialize_enabled_applets(self):
         current = self.current_id()
-        self.status_lbl.setText("Status: Initializing enabled applets...")
+        self.status_lbl.setText("Initializing enabled applets...")
         QApplication.processEvents()
         for manifest in self.preferred_applet_manifests():
             self.ensure_applet(manifest.instance_id)
@@ -257,6 +257,6 @@ class AppletHost:
                     self.nav_list.setCurrentRow(row)
                     break
         self.status_lbl.setText(
-            "Status: Enabled applets initialized. Scan-only applets remain user-controlled."
+            "Enabled applets initialized. Scan-only applets remain user-controlled."
         )
 

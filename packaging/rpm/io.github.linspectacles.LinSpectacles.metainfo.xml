@@ -30,6 +30,24 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.0" date="2026-11-28" type="stable">
+      <description><p>Corrects Hub installation and update documentation, including nested applet layout examples; no runtime changes.</p></description>
+    </release>
+    <release version="0.2.8" date="2026-11-28" type="stable">
+      <description><p>Adds rollback-protected updates for newer User applets and Hub Modules via ZIP installers and drag-and-drop, retaining Hub settings and requiring restart.</p></description>
+    </release>
+    <release version="0.2.7" date="2026-11-28" type="stable">
+      <description><p>Adds direct ZIP drag-and-drop installation for applets and Hub Modules using existing User-component validation and runtime destinations.</p></description>
+    </release>
+    <release version="0.2.6" date="2026-11-22" type="stable">
+      <description><p>Restores the 0.2.3 Hub window stylesheet behaviour, removing the 0.2.5 independent-window styling hook.</p></description>
+    </release>
+    <release version="0.2.5" date="2026-11-22" type="stable">
+      <description><p>Corrects native file and folder chooser styling while retaining the dark appearance of independent Hub module and applet windows.</p></description>
+    </release>
+    <release version="0.2.4" date="2026-11-22" type="stable">
+      <description><p>Restores independent-window styling while retaining native chooser handling, removes redundant status prefixes, and aligns Hub configuration wording and shortcut.</p></description>
+    </release>
     <release version="0.2.3" date="2026-11-17" type="stable">
       <description><p>Restores native file and folder choosers by restricting Hub styling to the Hub window and using unparented chooser dialogs.</p></description>
     </release>

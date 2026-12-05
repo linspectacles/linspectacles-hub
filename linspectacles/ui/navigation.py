@@ -135,7 +135,7 @@ class NavigationHost:
         config.clicked.connect(lambda: self.open_configuration())
         layout.addWidget(config)
 
-        self.status_lbl = QLabel("Status: Ready")
+        self.status_lbl = QLabel("Ready")
         self.status_lbl.setWordWrap(True)
         self.status_lbl.setStyleSheet("color:#9cdcfe; font-size:9pt;")
         layout.addWidget(self.status_lbl)
@@ -171,7 +171,7 @@ class NavigationHost:
                     model = provided.get("items", {}) if isinstance(provided.get("items", {}), dict) else {}
                     group_order = [str(v) for v in provided.get("group_order", []) if str(v)]
             except Exception as exc:
-                self.status_lbl.setText(f"Status: Organizer navigation warning: {exc}")
+                self.status_lbl.setText(f"Organizer navigation warning: {exc}")
                 model = {}
                 group_order = []
 

@@ -27,13 +27,14 @@ from .migration import copy_legacy_manual_root
 from .paths import RuntimePaths
 from .styles import DARK_STYLESHEET
 from .ui.common import DASHBOARD_ID
+from .ui.component_install import ComponentInstallHost
 from .ui.configuration_dialog import ConfigurationDialog
 from .ui.navigation import AppletNavDelegate, NavigationHost
 from .ui.dashboard import DashboardHost
 from .module_host import ModuleHost
 from .applet_host import AppletHost
 
-class Linspectacles(NavigationHost, DashboardHost, ModuleHost, AppletHost, QMainWindow):
+class Linspectacles(ComponentInstallHost, NavigationHost, DashboardHost, ModuleHost, AppletHost, QMainWindow):
     def _set_context_window_title(self, context):
         """Keep the Qt window title contextual; desktop identity stays LinSpectacles Hub."""
         label = str(context or "").strip() or "Dashboard"
@@ -96,6 +97,9 @@ class Linspectacles(NavigationHost, DashboardHost, ModuleHost, AppletHost, QMain
         self.pages = {}
         self.loaded_applet_directories = {}
         self.manifest_by_id = {}
+        # Updates replace on-disk User files; loaded Python code stays in memory
+        # until the user restarts the Hub.
+        self._component_update_pending = False
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -110,6 +114,7 @@ class Linspectacles(NavigationHost, DashboardHost, ModuleHost, AppletHost, QMain
         self.setup_menu()
         self.setup_sidebar()
         self.setup_content_area()
+        self.setAcceptDrops(True)
         if app is not None:
             app.installEventFilter(self)
         self.rebuild_sidebar(select_id=DASHBOARD_ID)
@@ -192,6 +197,11 @@ class Linspectacles(NavigationHost, DashboardHost, ModuleHost, AppletHost, QMain
         self.dashboard_action.triggered.connect(self.show_dashboard)
         self.addAction(self.dashboard_action)
 
+        self.configuration_action = QAction("Configuration...", self)
+        self.configuration_action.setShortcut("Ctrl+Shift+/")
+        self.configuration_action.triggered.connect(lambda: self.open_configuration())
+        self.addAction(self.configuration_action)
+
         self.launch_standalone_action = QAction("Launch Standalone", self)
         self.launch_standalone_action.setShortcut("F5")
         self.launch_standalone_action.setEnabled(False)
@@ -259,6 +269,70 @@ class Linspectacles(NavigationHost, DashboardHost, ModuleHost, AppletHost, QMain
                     return True
         return super().eventFilter(watched, event)
 
+    def _component_drop_target(self, position):
+        point = position.toPoint()
+        # Only the Hub sidebar and Dashboard are installation drop targets.
+        # Never claim a drop in an embedded inspector's content area.
+        if self.sidebar.rect().contains(self.sidebar.mapFrom(self, point)):
+            return True
+        return (
+            self.current_id() == DASHBOARD_ID
+            and self.stack.rect().contains(self.stack.mapFrom(self, point))
+        )
+
+    def dragEnterEvent(self, event):
+        if self._single_dropped_zip(event) and self._component_drop_target(event.position()):
+            event.acceptProposedAction()
+            return
+        super().dragEnterEvent(event)
+
+    def dragMoveEvent(self, event):
+        if self._single_dropped_zip(event) and self._component_drop_target(event.position()):
+            event.acceptProposedAction()
+            return
+        event.ignore()
+
+    def dropEvent(self, event):
+        filename = self._single_dropped_zip(event)
+        if not filename or not self._component_drop_target(event.position()):
+            super().dropEvent(event)
+            return
+        result = self._install_component_archive(filename)
+        event.acceptProposedAction()
+        if result is None:
+            return
+        kind, manifest, updating = result
+        if updating or self._component_update_pending:
+            self.status_lbl.setText(
+                f"Updated User {kind}: {manifest.name} {manifest.version}. Restart Hub to activate updated code."
+                if updating else "Component installed. Restart Hub to activate pending updates."
+            )
+            QMessageBox.information(
+                self, "LinSpectacles Component Updated" if updating else "LinSpectacles Component Installed",
+                f"{'Updated' if updating else 'Installed'} {manifest.name} {manifest.version}.\n\n"
+                "Restart LinSpectacles Hub before using updated components.",
+            )
+            return
+        current = self.current_id()
+        # Mirror the Configuration-close synchronization without opening it.
+        self.sync_suite_modules(show_errors=True)
+        self.rebuild_sidebar(select_id=current)
+        self._apply_preferences_to_loaded_applets()
+        if not self.config.lazy_load_utilities:
+            self.initialize_enabled_applets()
+        self.update_dashboard()
+        self.module_events.emit("applets.changed", applets=self._module_applet_states())
+        self.module_events.emit(
+            "configuration.changed",
+            applets=self._module_applet_states(),
+            lazy_load=self.config.lazy_load_utilities,
+        )
+        self.status_lbl.setText(f"Installed User {kind}: {manifest.name} {manifest.version}")
+        QMessageBox.information(
+            self, "LinSpectacles Component Installed",
+            f"Installed {manifest.name} {manifest.version} to the User {kind} store.",
+        )
+
     def closeEvent(self, event):
         app = QApplication.instance()
         if app is not None:
@@ -295,6 +369,13 @@ class Linspectacles(NavigationHost, DashboardHost, ModuleHost, AppletHost, QMain
         dialog.exec()
         if getattr(dialog, "runtime_migration_completed", False):
             return
+        if getattr(dialog, "_component_update_pending", False):
+            self._component_update_pending = True
+        if self._component_update_pending:
+            # Do not unload/reimport already-running module or applet Python
+            # during the same session as an on-disk component replacement.
+            self.status_lbl.setText("User component updated. Restart LinSpectacles Hub to activate updated code.")
+            return
 
         # Hub Modules are synchronized before applet-change events are sent,
         # so disabled/removed modules cannot receive a stale notification and
@@ -307,7 +388,7 @@ class Linspectacles(NavigationHost, DashboardHost, ModuleHost, AppletHost, QMain
             self.initialize_enabled_applets()
         elif not previous_lazy and enabled:
             self.status_lbl.setText(
-                "Status: Lazy loading enabled; already loaded applets remain cached."
+                "Lazy loading enabled; already loaded applets remain cached."
             )
         self.update_dashboard()
         self.module_events.emit("applets.changed", applets=self._module_applet_states())

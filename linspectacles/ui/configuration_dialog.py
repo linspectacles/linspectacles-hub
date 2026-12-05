@@ -25,10 +25,11 @@ from .common import APPLET_LOGICAL_ROLE, MODULE_CATALOG
 from .component_location import ManualComponentLocationDialog
 from .runtime_migration import RuntimeMigrationDialog
 
+from .component_install import ComponentInstallHost
 from .configuration_applets import AppletsConfigurationHost
 from .configuration_modules import ModulesConfigurationHost
 
-class ConfigurationDialog(AppletsConfigurationHost, ModulesConfigurationHost, QDialog):
+class ConfigurationDialog(ComponentInstallHost, AppletsConfigurationHost, ModulesConfigurationHost, QDialog):
     def __init__(
         self, registry, module_registry, config, parent=None,
         module_pages=None, applet_extensions=None, applet_columns=None,
@@ -98,6 +99,12 @@ class ConfigurationDialog(AppletsConfigurationHost, ModulesConfigurationHost, QD
         applets_layout = QVBoxLayout(applets_page)
         applets_layout.setContentsMargins(12, 12, 12, 12)
         applets_layout.setSpacing(10)
+
+        applets_heading = QLabel("Hub Applets")
+        applets_heading_font = applets_heading.font()
+        applets_heading_font.setBold(True)
+        applets_heading.setFont(applets_heading_font)
+        applets_layout.addWidget(applets_heading)
 
         applets_note = QLabel(
             "Applets are discovered from the runtime-owned User location plus the known Package-managed location. "

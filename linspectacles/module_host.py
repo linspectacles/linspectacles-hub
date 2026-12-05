@@ -336,7 +336,7 @@ class ModuleHost:
         return manifest.applet_id if manifest is not None else None
 
     def _module_set_status(self, text):
-        self.status_lbl.setText(f"Status: {text}")
+        self.status_lbl.setText(f"{text}")
 
     def _create_module_context(self, module_id):
         return ModuleContext(
@@ -416,7 +416,7 @@ class ModuleHost:
             return True
         if len(rows) > 1:
             self.status_lbl.setText(
-                "Status: Multiple copies of that applet are available; choose the User or Package-managed copy explicitly in the sidebar."
+                "Multiple copies of that applet are available; choose the User or Package-managed copy explicitly in the sidebar."
             )
         return False
 
@@ -456,7 +456,7 @@ class ModuleHost:
                     handler()
                 except Exception as exc:
                     self.status_lbl.setText(
-                        f"Status: Hub Module cleanup warning ({logical_id}): {exc}"
+                        f"Hub Module cleanup warning ({logical_id}): {exc}"
                     )
         if context is not None:
             context.cleanup()
@@ -530,7 +530,7 @@ class ModuleHost:
 
         if failures:
             message = "Could not activate one or more Hub Modules:\n\n" + "\n".join(failures)
-            self.status_lbl.setText("Status: One or more Hub Modules failed to activate.")
+            self.status_lbl.setText("One or more Hub Modules failed to activate.")
             if show_errors:
                 QMessageBox.warning(self, "Hub Module", message)
 
