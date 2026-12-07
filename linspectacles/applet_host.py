@@ -92,9 +92,37 @@ class AppletHost:
             return
         menu = QMenu(self.nav_list)
         launch_action = menu.addAction("Launch Standalone...")
+        menu.addSeparator()
+        options_action = menu.addAction("Options...")
+        loaded_widget = self.pages.get(applet_id)
+        if loaded_widget is not None:
+            options_action.setEnabled(callable(getattr(loaded_widget, "show_options", None)))
         chosen = menu.exec(self.nav_list.viewport().mapToGlobal(position))
         if chosen is launch_action:
             self.launch_applet_standalone(applet_id)
+        elif chosen is options_action:
+            self.open_applet_options(applet_id)
+
+    def open_applet_options(self, applet_id):
+        manifest = self.manifest_by_id.get(applet_id)
+        if manifest is None:
+            return
+        # The existing widget may be hidden: opening Options must not select it.
+        widget = self.ensure_applet(applet_id)
+        if widget is None:
+            return
+        show_options = getattr(widget, "show_options", None)
+        if not callable(show_options):
+            QMessageBox.information(
+                self, "Applet Options", f"{manifest.name} does not provide an Options dialog."
+            )
+            return
+        try:
+            show_options()
+        except Exception as exc:
+            QMessageBox.warning(
+                self, "Applet Options", f"Could not open Options for {manifest.name}:\n{exc}"
+            )
 
     def enabled_manifests(self):
         return [
@@ -142,6 +170,7 @@ class AppletHost:
                 if replacement is not None:
                     self.stack.setCurrentWidget(replacement)
                     self._set_applet_active(replacement, True)
+        self._refresh_loaded_applet_indicators()
 
     def current_id(self):
         if hasattr(self, "stack") and self.pages.get(DASHBOARD_ID) is not None:
@@ -196,6 +225,7 @@ class AppletHost:
         self.loaded_applet_directories[applet_id] = manifest.directory
         self._apply_applet_preferences(applet_id, widget)
         self._set_applet_active(widget, False)
+        self._refresh_loaded_applet_indicators()
         self.module_events.emit(
             "applet.loaded",
             applet_id=manifest.applet_id,

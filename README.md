@@ -10,14 +10,14 @@
 
 LinSpectacles is a modular Linux inspection ecosystem built around focused, read-only inspection utilities. Standalone-capable **applets** inspect Linux subsystems independently; **LinSpectacles Hub** provides an optional integrated workbench for discovering, organizing and using them together; optional **Hub Modules** extend the workbench itself.
 
-Current Hub release: **0.3.0**
+Current Hub release: **0.3.2**
 
 Repository: <https://github.com/linspectacles/linspectacles-hub>
 
 <p align="center">
-  <a href="https://github.com/brunonlinespace/brunonlinespace/blob/main/linspectacles/linspectacles-hub.png">
+  <a href="https://github.com/linspectacles/linspectacles/blob/main/screenshots/hub/linspectacles-hub.png">
     <img
-      src="https://raw.githubusercontent.com/brunonlinespace/brunonlinespace/main/linspectacles/linspectacles-hub.png"
+      src="https://raw.githubusercontent.com/linspectacles/linspectacles/main/screenshots/hub/linspectacles-hub.png"
       alt="LinSpectacles Hub screenshot"
       width="900"
     >
@@ -39,12 +39,13 @@ The Hub source release is deliberately **Hub-only**: applet and Hub Module paylo
 - Optional integrated **LinSpectacles Hub** with a dark interface.
 - Standalone-capable applets remain independently usable outside the Hub.
 - **Launch Standalone...** for the active embedded applet.
+- Right-click an applet in the sidebar for **Options...**, where supported.
 - Manifest-first discovery: applet/module metadata is read without importing component Python code.
 - ZIP installation and version-aware updates for User applets and Hub Modules through Configuration or Dashboard/sidebar drag-and-drop.
 - Optional **lazy loading** so enabled applets are imported only when first opened.
 - Built-in **Dashboard** reports host-known state without triggering applet scans.
 - **Inspection Coverage** with Enabled Only and Loaded Only filters.
-- Independent **[Hub Modules](https://github.com/linspectacles/linspectacles-modules)** for workbench capabilities that are not standalone inspectors.
+- Independent **[Hub Modules](https://github.com/linspectacles/linspectacles/tree/main/modules)** for workbench capabilities that are not standalone inspectors.
 - **Module API 8**, with compatibility for earlier Module APIs.
 - Logical-module **Enabled** and **Dashboard** controls.
 - Permissive offline module catalogue: uncatalogued installed modules remain valid.
@@ -76,11 +77,13 @@ Enabled Hub Modules may contribute Dashboard content, Hub State items and additi
 
 ### Sidebar
 
-Dashboard remains fixed at the top of the sidebar.
+Dashboard remains fixed at the top of the sidebar, identified by a house icon.
 
-Enabled applets appear beneath it as inspection views. An enabled organizer module may provide a richer navigation model while the Hub retains ownership of applet activation and lifecycle.
+Enabled applets appear beneath it as inspection views. A green indicator identifies applets loaded into the current Hub session, independently of which applet is selected. An enabled organizer module may provide a richer navigation model while the Hub retains ownership of applet activation and lifecycle.
 
 When an applet is active, **Launch Standalone...** starts its declared standalone launcher as a separate process. The embedded instance remains in place.
+
+Right-clicking an applet offers **Launch Standalone...** and, where supported, **Options...** to open its existing settings dialog. Opening Options does not change the currently selected applet.
 
 ### Documentation, About and contextual help
 
@@ -211,7 +214,7 @@ Install the complete LinSpectacles suite — Hub, official Hub Modules and all o
 sudo dnf install linspectacles-full
 ```
 
-The dependency-only metapackages are maintained in **[LinSpectacles Metapackages](https://github.com/linspectacles/linspectacles-metapackages)**. Individual Hub, module and applet RPMs remain independently installable.
+The dependency-only metapackages are maintained in **[LinSpectacles Metapackages](https://github.com/linspectacles/linspectacles/tree/main/metapackages)**. Individual Hub, module and applet RPMs remain independently installable.
 
 ## Fedora RPM build
 
@@ -225,7 +228,7 @@ On Fedora, the included build script creates the RPM/SRPM artifacts used for COP
 
 ## Current release
 
-**0.3.0** is a documentation-only corrective release clarifying ZIP installation and version-aware updates for User-installed applets and Hub Modules, introduced in 0.2.7–0.2.8. It documents the Configuration and Dashboard/sidebar entry points, newer-version-only updates, staging and rollback protection, preserved Hub settings and restart-required activation. Package-managed copies remain unchanged.
+**0.3.2** adds a sidebar right-click **Options...** action for applets that expose an Options dialog, loading an applet on demand without changing the active view. Hub Modules, metapackages and screenshot links now point to the consolidated LinSpectacles repository. Existing styling and file/folder chooser behaviour are unchanged.
 
 ## Configuration storage
 
@@ -284,8 +287,8 @@ Copyright © 2026 **brunonlinespace**.
 ## Links
 
 - LinSpectacles Hub: <https://github.com/linspectacles/linspectacles-hub>
-- LinSpectacles Modules: <https://github.com/linspectacles/linspectacles-modules>
-- LinSpectacles Metapackages: <https://github.com/linspectacles/linspectacles-metapackages>
+- LinSpectacles Modules: <https://github.com/linspectacles/linspectacles/tree/main/modules>
+- LinSpectacles Metapackages: <https://github.com/linspectacles/linspectacles/tree/main/metapackages>
 - Issues: <https://github.com/linspectacles/linspectacles-hub/issues>
 - LinSpectacles organization: <https://github.com/linspectacles/>
 - brunonlinespace: <https://github.com/brunonlinespace/>

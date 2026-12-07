@@ -19,6 +19,8 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+NAV_LOADED_ROLE = Qt.ItemDataRole.UserRole + 3
+
 from .common import (
     DASHBOARD_ID, NAV_META_ROLE, NAV_LOGICAL_ROLE, component_ownership_label,
     component_provider_label,
@@ -61,6 +63,14 @@ class AppletNavDelegate(QStyledItemDelegate):
             painter.restore()
             return
 
+        # Reserve one consistent gutter for the LOADED marker on applet rows.
+        # This is widget-instantiation state, not selection or scan activity.
+        if bool(index.data(NAV_LOADED_ROLE)):
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor("#38b86c"))
+            painter.drawEllipse(rect.left(), rect.center().y() - 4, 8, 8)
+        rect.adjust(15, 0, 0, 0)
+
         meta_font = QFont(title_font)
         meta_font.setBold(False)
         meta_font.setPointSizeF(max(8.0, title_font.pointSizeF() - 2.0))
@@ -84,6 +94,10 @@ class NavigationHost:
         layout.setContentsMargins(10, 12, 10, 20)
 
         self.dashboard_btn = QPushButton("Dashboard")
+        self.dashboard_btn.setIcon(QIcon.fromTheme(
+            "go-home", self.dashboard_btn.style().standardIcon(QStyle.StandardPixmap.SP_DirHomeIcon)
+        ))
+        self.dashboard_btn.setIconSize(QSize(16, 16))
         self.dashboard_btn.setCheckable(True)
         self.dashboard_btn.setStyleSheet(
             "QPushButton { text-align:left; padding:10px; border:none; border-radius:4px; color:#dcdcdc; font-size:11pt; }"
@@ -200,6 +214,7 @@ class NavigationHost:
             item.setData(Qt.ItemDataRole.UserRole, manifest.instance_id)
             item.setData(NAV_LOGICAL_ROLE, manifest.applet_id)
             item.setData(NAV_META_ROLE, f"{manifest.version} · {component_ownership_label(manifest)}")
+            item.setData(NAV_LOADED_ROLE, manifest.instance_id in self.pages)
             item.setToolTip(
                 f"{manifest.name} {manifest.version}\n"
                 f"{component_ownership_label(manifest)} · {component_provider_label(manifest, self.runtime_paths)}\n"
@@ -284,6 +299,17 @@ class NavigationHost:
         if rediscover:
             self._unload_disabled_or_removed()
             self.update_dashboard()
+
+    def _refresh_loaded_applet_indicators(self):
+        """Refresh only LOADED markers; do not rebuild navigation or selection."""
+        for row in range(self.nav_list.count()):
+            item = self.nav_list.item(row)
+            instance_id = item.data(Qt.ItemDataRole.UserRole)
+            if not instance_id:
+                continue  # Organizer group headings are not applets.
+            loaded = instance_id in self.pages
+            if bool(item.data(NAV_LOADED_ROLE)) != loaded:
+                item.setData(NAV_LOADED_ROLE, loaded)
 
     def navigate_applet(self, direction):
         """Cycle through visible applet rows, skipping Dashboard and organizer headings."""

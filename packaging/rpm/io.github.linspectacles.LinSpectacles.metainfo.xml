@@ -30,6 +30,12 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.2" date="2026-12-07" type="stable">
+      <description><p>Adds sidebar applet Options access and corrects Hub Modules, metapackages and screenshot documentation links without changing styling or choosers.</p></description>
+    </release>
+    <release version="0.3.1" date="2026-12-06" type="stable">
+      <description><p>Adds a Dashboard home icon and green LOADED indicators for instantiated applets, without changing sidebar selection or component behaviour.</p></description>
+    </release>
     <release version="0.3.0" date="2026-11-28" type="stable">
       <description><p>Corrects Hub installation and update documentation, including nested applet layout examples; no runtime changes.</p></description>
     </release>

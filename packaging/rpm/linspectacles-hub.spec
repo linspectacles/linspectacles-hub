@@ -1,5 +1,5 @@
 Name:           linspectacles-hub
-Version:        0.3.0
+Version:        0.3.2
 Release:        1%{?dist}
 Summary:        Linux Inspection Suite
 License:        GPL-3.0-or-later
@@ -70,6 +70,15 @@ appstreamcli validate --no-net "%{buildroot}%{_metainfodir}/io.github.linspectac
 %{_metainfodir}/io.github.linspectacles.LinSpectacles.metainfo.xml
 
 %changelog
+* Mon Dec 07 2026 brunonlinespace - 0.3.2-1
+- Add sidebar applet Options context action using the applet's existing Options dialog without changing selection.
+- Update Hub Modules, metapackages and Hub screenshot links in the root README.
+- Preserve Hub stylesheet, chooser and unrelated runtime behaviour.
+
+* Sun Dec 06 2026 brunonlinespace - 0.3.1-1
+- Add Dashboard home icon and current-session green LOADED indicators beside applets.
+- Preserve sidebar geometry, selection styling, chooser behaviour and all unrelated implementation.
+
 * Sat Nov 28 2026 brunonlinespace - 0.3.0-1
 - Correct documentation for ZIP install/update, User-version comparison and the supported nested applet package layout.
 - No application runtime or styling changes.
