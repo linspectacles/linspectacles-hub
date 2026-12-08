@@ -156,7 +156,7 @@ class NavigationHost:
 
         self.main_layout.addWidget(sidebar)
 
-    def rebuild_sidebar(self, select_id=None, rediscover=True):
+    def rebuild_sidebar(self, select_id=None, rediscover=True, activate_current=True):
         current = select_id or self.current_id() or DASHBOARD_ID
         if rediscover:
             self.registry.discover()
@@ -263,7 +263,7 @@ class NavigationHost:
                 ):
                     add_manifest_item(record["manifest"])
 
-        self.nav_list.blockSignals(False)
+        self.nav_list.blockSignals(not activate_current)
         selected = False
         if current != DASHBOARD_ID:
             for row in range(self.nav_list.count()):
@@ -295,6 +295,9 @@ class NavigationHost:
                 self._set_context_window_title("Dashboard")
 
         self._update_launch_standalone_control(self._active_applet_id())
+        if not activate_current:
+            # CLI refresh must not load a widget because its row was rebuilt.
+            self.nav_list.blockSignals(False)
 
         if rediscover:
             self._unload_disabled_or_removed()

@@ -10,7 +10,7 @@
 
 LinSpectacles is a modular Linux inspection ecosystem built around focused, read-only inspection utilities. Standalone-capable **applets** inspect Linux subsystems independently; **LinSpectacles Hub** provides an optional integrated workbench for discovering, organizing and using them together; optional **Hub Modules** extend the workbench itself.
 
-Current Hub release: **0.3.2**
+Current Hub release: **0.3.6**
 
 Repository: <https://github.com/linspectacles/linspectacles-hub>
 
@@ -182,6 +182,29 @@ python3 main.py --component-info
 
 Applet-specific dependencies belong to the individual applets rather than to the Hub.
 
+## Command-line options
+
+The installed Hub command is `linspectacles`. Run it without arguments to launch the GUI. Terminal-only help, version and component-information commands do not start the graphical interface.
+
+| Command | Behaviour |
+| --- | --- |
+| `linspectacles -h` or `linspectacles --help` | Show command-line help |
+| `linspectacles -v` or `linspectacles --version` | Show the installed Hub version |
+| `linspectacles --component-info` | Print Suite Pythoine component JSON |
+| `linspectacles --suite-pythoine` | Launch in Suite Pythoine mode |
+| `linspectacles --list-applets` | List discovered applets, versions, sources and enabled states |
+| `linspectacles --list-modules` | List discovered Hub Modules, versions, sources and enabled states |
+| `linspectacles --paths` | Show Hub configuration and User/package-managed component paths |
+| `linspectacles --runtime` | Show the current Hub runtime mode |
+| `linspectacles --list-shortcuts` | List built-in Hub keyboard shortcuts |
+| `linspectacles --diagnostics` | Check Hub configuration and installed component manifests without changing them |
+| `linspectacles --open APPLET_ID` | Start the GUI with an enabled applet selected |
+| `linspectacles --launch` | Start the GUI directly on Dashboard |
+| `linspectacles --refresh` | Ask the running Hub to rediscover installed applets and modules, without scanning Linux |
+| `linspectacles --restart` | Gracefully restart the running Hub application, not the operating system |
+
+Unsupported arguments report an error and suggest `--help`.
+
 ## Installing on Fedora
 
 LinSpectacles packages are published through COPR. Enable the repository:
@@ -228,7 +251,7 @@ On Fedora, the included build script creates the RPM/SRPM artifacts used for COP
 
 ## Current release
 
-**0.3.2** adds a sidebar right-click **Options...** action for applets that expose an Options dialog, loading an applet on demand without changing the active view. Hub Modules, metapackages and screenshot links now point to the consolidated LinSpectacles repository. Existing styling and file/folder chooser behaviour are unchanged.
+**0.3.6** adds `--refresh` and `--restart` for controlling an already-running Hub through a private local connection. Refresh rediscovers applet and module manifests without triggering inspections or loading new component code. Restart closes and relaunches LinSpectacles Hub only; neither command reboots Linux or changes system services. If the Hub is not running, the command reports an error instead of launching it.
 
 ## Configuration storage
 

@@ -1,5 +1,5 @@
 Name:           linspectacles-hub
-Version:        0.3.2
+Version:        0.3.6
 Release:        1%{?dist}
 Summary:        Linux Inspection Suite
 License:        GPL-3.0-or-later
@@ -70,6 +70,26 @@ appstreamcli validate --no-net "%{buildroot}%{_metainfodir}/io.github.linspectac
 %{_metainfodir}/io.github.linspectacles.LinSpectacles.metainfo.xml
 
 %changelog
+* Mon Dec 07 2026 brunonlinespace - 0.3.6-1
+- Add Hub-only --refresh and --restart via private local Unix socket.
+- Do not run Linux inspections or reboot the operating system.
+- Preserve all existing GUI functionality, styling and native chooser code.
+
+* Mon Dec 07 2026 brunonlinespace - 0.3.5-1
+- Add GUI-free diagnostics for configuration and component manifest health.
+- Add explicit GUI --open and --launch navigation options; preserve normal launch.
+- Leave component source code, styling and other Hub behaviour unchanged.
+
+* Mon Dec 07 2026 brunonlinespace - 0.3.4-1
+- Add five GUI-free, read-only terminal information commands for applets, Hub Modules, paths, runtime and shortcuts.
+- Preserve manifest-only component discovery, existing CLI/GUI behaviour and user-owned state.
+- Update only the corresponding root README commands and release metadata.
+
+* Mon Dec 07 2026 brunonlinespace - 0.3.3-1
+- Add terminal-only --help/-h and --version/-v without importing Qt.
+- Report unsupported command-line arguments clearly; preserve normal GUI and Suite Pythoine launches.
+- Update root README command-line documentation; leave unrelated behaviour unchanged.
+
 * Mon Dec 07 2026 brunonlinespace - 0.3.2-1
 - Add sidebar applet Options context action using the applet's existing Options dialog without changing selection.
 - Update Hub Modules, metapackages and Hub screenshot links in the root README.

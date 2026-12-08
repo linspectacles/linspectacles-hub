@@ -209,7 +209,7 @@ class DashboardHost:
         self.dashboard_content_page = page
         self.update_dashboard()
 
-    def update_dashboard(self):
+    def update_dashboard(self, *, refresh_module_contributions=True):
         if not hasattr(self, "dashboard_coverage"):
             return
 
@@ -262,20 +262,24 @@ class DashboardHost:
                 "Loaded" if loaded else "Not loaded",
             ]
             for _module_id, _label, provider in coverage_columns:
-                try:
-                    value = provider(dict(record))
-                except Exception:
-                    value = None
+                value = None
+                if refresh_module_contributions:
+                    try:
+                        value = provider(dict(record))
+                    except Exception:
+                        value = None
                 text = str(value).strip() if value is not None else ""
                 values.append(text or "—")
 
             if annotation_providers:
                 summary_bits = []
                 for _module_id, provider in annotation_providers:
-                    try:
-                        value = provider(dict(record))
-                    except Exception:
-                        value = None
+                    value = None
+                    if refresh_module_contributions:
+                        try:
+                            value = provider(dict(record))
+                        except Exception:
+                            value = None
                     if value:
                         text = str(value).strip()
                         if text and text not in summary_bits:
@@ -308,21 +312,24 @@ class DashboardHost:
             f"Hub modules: {module_enabled_count} enabled / {module_installed_count} installed"
         )
 
-        while self.dashboard_module_state_layout.count():
-            item = self.dashboard_module_state_layout.takeAt(0)
-            widget = item.widget()
-            if widget is not None:
-                widget.deleteLater()
-        for _module_id, label, provider in self._ordered_dashboard_contributions(self.module_suite_state_items):
-            try:
-                value = str(provider()).strip()
-            except Exception:
-                value = "Unavailable"
-            if not value:
-                continue
-            line = QLabel(f"{label}: {value}")
-            line.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            self.dashboard_module_state_layout.addWidget(line)
+        # Terminal refresh must not invoke module-owned providers: those
+        # callbacks are opaque to the Hub and could trigger actual inspections.
+        if refresh_module_contributions:
+            while self.dashboard_module_state_layout.count():
+                item = self.dashboard_module_state_layout.takeAt(0)
+                widget = item.widget()
+                if widget is not None:
+                    widget.deleteLater()
+            for _module_id, label, provider in self._ordered_dashboard_contributions(self.module_suite_state_items):
+                try:
+                    value = str(provider()).strip()
+                except Exception:
+                    value = "Unavailable"
+                if not value:
+                    continue
+                line = QLabel(f"{label}: {value}")
+                line.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+                self.dashboard_module_state_layout.addWidget(line)
 
     def show_dashboard(self):
         if not hasattr(self, "nav_list") or DASHBOARD_ID not in self.pages:

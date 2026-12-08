@@ -5,10 +5,11 @@
 # GPL-3.0-or-later
 
 import json
+import os
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import QEvent, QProcess, QSize, Qt, QUrl
+from PyQt6.QtCore import QEvent, QProcess, QSocketNotifier, QTimer, QSize, Qt, QUrl
 from PyQt6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPixmap
 from PyQt6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QDialog, QDialogButtonBox,
@@ -33,6 +34,7 @@ from .ui.navigation import AppletNavDelegate, NavigationHost
 from .ui.dashboard import DashboardHost
 from .module_host import ModuleHost
 from .applet_host import AppletHost
+from .cli_control import LocalControlServer
 
 class Linspectacles(ComponentInstallHost, NavigationHost, DashboardHost, ModuleHost, AppletHost, QMainWindow):
     def _set_context_window_title(self, context):
@@ -100,6 +102,7 @@ class Linspectacles(ComponentInstallHost, NavigationHost, DashboardHost, ModuleH
         # Updates replace on-disk User files; loaded Python code stays in memory
         # until the user restarts the Hub.
         self._component_update_pending = False
+        self._restart_requested = False
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -333,6 +336,35 @@ class Linspectacles(ComponentInstallHost, NavigationHost, DashboardHost, ModuleH
             f"Installed {manifest.name} {manifest.version} to the User {kind} store.",
         )
 
+    def _handle_terminal_control(self, action):
+        """Perform only Hub-owned operations on the GUI event-loop thread."""
+        if action == "refresh":
+            if self._component_update_pending:
+                return {"ok": False, "message": "Hub has updated component files; restart required before refresh."}
+            current = self.current_id()
+            self.registry.discover()
+            self.module_registry.discover()
+            # Do not sync/load modules or applets merely to refresh metadata.
+            self.rebuild_sidebar(select_id=current, rediscover=False, activate_current=False)
+            self.update_dashboard(refresh_module_contributions=False)
+            applets = len(self.registry.manifests)
+            modules = len(self.module_registry.manifests)
+            self.status_lbl.setText(f"Refreshed Hub inventory: {applets} applet(s), {modules} module(s)")
+            return {"ok": True, "message": f"Hub inventory refreshed: {applets} applet(s), {modules} Hub Module(s)."}
+        if action == "restart":
+            if self._restart_requested:
+                return {"ok": False, "message": "Hub restart is already in progress."}
+            self._restart_requested = True
+            # Allow the socket reply to be sent before closing the Qt window.
+            def finish_restart():
+                self.close()
+                # Independent module windows must not keep the old GUI loop
+                # alive after the main Hub has closed.
+                QApplication.instance().quit()
+            QTimer.singleShot(0, finish_restart)
+            return {"ok": True, "message": "Restarting LinSpectacles Hub (not the operating system)."}
+        return {"ok": False, "message": "Unsupported Hub operation."}
+
     def closeEvent(self, event):
         app = QApplication.instance()
         if app is not None:
@@ -398,7 +430,7 @@ class Linspectacles(ComponentInstallHost, NavigationHost, DashboardHost, ModuleH
             lazy_load=self.config.lazy_load_utilities,
         )
 
-def run(program_root, integrated_source=False):
+def run(program_root, integrated_source=False, startup_applet_id=None, force_dashboard=False):
     app = QApplication(sys.argv)
     app.setApplicationName("LinSpectacles Hub")
     app.setApplicationDisplayName("LinSpectacles Hub")
@@ -408,5 +440,44 @@ def run(program_root, integrated_source=False):
     if icon_path.is_file():
         app.setWindowIcon(QIcon(str(icon_path)))
     suite = Linspectacles(program_root, integrated_source=integrated_source)
+    if startup_applet_id is not None:
+        requested = startup_applet_id.strip()
+        # Logical IDs are used in ordinary navigation. Never choose by version:
+        # the Hub preference resolves User vs Package-managed copies.
+        match = next((m for m in suite.preferred_applet_manifests()
+                      if m.applet_id == requested or m.instance_id == requested), None)
+        if match is None:
+            print(f"linspectacles: applet not installed/enabled: {requested}", file=sys.stderr)
+            return 2
+        for row in range(suite.nav_list.count()):
+            if suite.nav_list.item(row).data(Qt.ItemDataRole.UserRole) == match.instance_id:
+                suite.nav_list.setCurrentRow(row)
+                break
+        else:
+            print(f"linspectacles: applet not available in navigation: {requested}", file=sys.stderr)
+            return 2
+    elif force_dashboard:
+        suite.show_dashboard()
     suite.show()
-    return app.exec()
+    control = None
+    notifier = None
+    try:
+        control = LocalControlServer(program_root)
+        notifier = QSocketNotifier(control.fileno(), QSocketNotifier.Type.Read, suite)
+        notifier.activated.connect(lambda *_: control.process_ready(suite._handle_terminal_control))
+    except (OSError, RuntimeError) as exc:
+        # Existing independent Hub windows retain their normal launch behaviour.
+        print(f"LinSpectacles Hub control unavailable: {exc}", file=sys.stderr)
+    result = app.exec()
+    if notifier is not None:
+        notifier.setEnabled(False)
+    if control is not None:
+        control.close()
+    if suite._restart_requested:
+        # Re-exec after the prior Qt event loop and socket have fully stopped:
+        # never run two Hub generations simultaneously.
+        args = [sys.executable, str(Path(program_root).resolve() / "main.py")]
+        if integrated_source:
+            args.append("--suite-pythoine")
+        os.execv(sys.executable, args)
+    return result
