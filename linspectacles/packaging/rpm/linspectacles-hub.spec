@@ -1,5 +1,5 @@
 Name:           linspectacles-hub
-Version:        0.3.6
+Version:        0.3.8
 Release:        1%{?dist}
 Summary:        Linux Inspection Suite
 License:        GPL-3.0-or-later
@@ -70,6 +70,14 @@ appstreamcli validate --no-net "%{buildroot}%{_metainfodir}/io.github.linspectac
 %{_metainfodir}/io.github.linspectacles.LinSpectacles.metainfo.xml
 
 %changelog
+* Fri Dec 18 2026 brunonlinespace - 0.3.7-1
+- Update applet finder to Ctrl+Shift+F instead of Ctrl+F.
+- Refactor for Pythoine compatibility.
+
+* Fri Dec 11 2026 brunonlinespace - 0.3.7-1
+- Restrict dark background paint to window, dialog and scroll-area containers.
+- Preserve child-label transparency and existing GUI, native chooser and component behaviour.
+
 * Mon Dec 07 2026 brunonlinespace - 0.3.6-1
 - Add Hub-only --refresh and --restart via private local Unix socket.
 - Do not run Linux inspections or reboot the operating system.

@@ -4,15 +4,23 @@
 
 # LinSpectacles Hub
 
-**Linux Inspection Suite**
+**Linux Inspection Suite — Expose. Explore. Explain.**
 
-**Expose. Explore. Explain.**
+LinSpectacles is a modular Linux inspection ecosystem built around focused, read-only inspection utilities. While standalone-capable **[Applets](https://github.com/linspectacles/linspectacles/)** inspect Linux subsystems independently, **LinSpectacles Hub** provides an optional integrated workbench for discovering, organizing and using them together, with optional **Hub Modules** available to extend the workbench itself.
 
-LinSpectacles is a modular Linux inspection ecosystem built around focused, read-only inspection utilities. Standalone-capable **applets** inspect Linux subsystems independently; **LinSpectacles Hub** provides an optional integrated workbench for discovering, organizing and using them together; optional **Hub Modules** extend the workbench itself.
-
-Current Hub release: **0.3.6**
+Current release: **0.3.8**
 
 Repository: <https://github.com/linspectacles/linspectacles-hub>
+
+### What is LinSpectacles Hub?
+
+LinSpectacles Hub is the integrated workbench for the LinSpectacles applet family. It is useful when several inspectors are installed, but it is deliberately **not required** for an applet to run.
+
+The Hub provides the Dashboard, sidebar navigation, configuration, applet discovery/loading, Hub Module infrastructure, common presentation settings and integration points. Each applet retains its own inspection logic, runtime requirements and standalone launcher.
+
+The Hub source release is deliberately **Hub-only**: applet and Hub Module payloads are released separately and can follow their own version and packaging cadence.
+
+> **Applets inspect. The Hub connects, organizes and contextualizes.**
 
 <p align="center">
   <a href="https://github.com/linspectacles/linspectacles/blob/main/screenshots/hub/linspectacles-hub.png">
@@ -24,17 +32,7 @@ Repository: <https://github.com/linspectacles/linspectacles-hub>
   </a>
 </p>
 
-## What LinSpectacles Hub is
-
-LinSpectacles Hub is the integrated workbench for the LinSpectacles applet family. It is useful when several inspectors are installed, but it is deliberately **not required** for an applet to run.
-
-The Hub provides the Dashboard, sidebar navigation, configuration, applet discovery/loading, Hub Module infrastructure, common presentation settings and integration points. Each applet retains its own inspection logic, runtime requirements and standalone launcher.
-
-The Hub source release is deliberately **Hub-only**: applet and Hub Module payloads are released separately and can follow their own version and packaging cadence.
-
-> **Applets inspect. The Hub connects, organizes and contextualizes.**
-
-## Highlights
+### Highlights
 
 - Optional integrated **LinSpectacles Hub** with a dark interface.
 - Standalone-capable applets remain independently usable outside the Hub.
@@ -48,16 +46,87 @@ The Hub source release is deliberately **Hub-only**: applet and Hub Module paylo
 - Independent **[Hub Modules](https://github.com/linspectacles/linspectacles/tree/main/modules)** for workbench capabilities that are not standalone inspectors.
 - **Module API 8**, with compatibility for earlier Module APIs.
 - Logical-module **Enabled** and **Dashboard** controls.
-- Permissive offline module catalogue: uncatalogued installed modules remain valid.
+- Permissive offline module nue: uncatalogued installed modules remain valid.
 - Runtime mode owns the single **User** component location: Source Portable uses the Hub tree; Source Integrated and Packaged use XDG user data. The known **Package-managed/system** source is discovered separately; duplicate physical copies remain visible in Configuration while ordinary navigation follows the user's User/Package-managed preference.
 - RPM-managed system components are visible to the Hub but remain owned by DNF/RPM.
-- Portable integration metadata for **Suite Pythoine**.
+- Portable integration metadata for **[Suite Pythoine](https://github.com/pythoine/suite/)**.
 - The Hub itself remains unprivileged.
 - No automatic/background network access is required by the Hub.
 
+---
+
+## Setting up LinSpectacles Hub
+
+There are three ways LinSpectacles Hub can run:
+
+- Run it directly from source
+- Install it as a **[Suite Pythoine](https://github.com/pythoine/suite/)** component
+- Install it as a System Package from **[COPR](https://copr.fedorainfracloud.org/coprs/brunonlinespace/linspectacles/)** (Fedora-only for now)
+
+LinSpectacles Hub should run on any Linux system provided the required dependencies are installed.
+
+### Running from source
+
+LinSpectacles Hub requires **Python 3** and **PyQt6**.
+
+From the source root:
+
+```bash
+python3 main.py
+```
+
+Useful launch forms:
+
+```bash
+python3 main.py --suite-pythoine
+python3 main.py --component-info
+```
+
+Applet-specific dependencies belong to the individual applets rather than to the Hub.
+
+### As a managed Suite Pythoine component
+
+Drag-and-drop the ```.zip``` file directly onto the **[Suite Pythoine](https://github.com/pythoine/suite/)** Dashboard. The descriptor identifies LinSpectacles Hub as an **Extension**, with no file-routing or new-file role.
+
+### Installing as a system package on Fedora
+
+LinSpectacles packages are published through **[COPR](https://copr.fedorainfracloud.org/coprs/brunonlinespace/linspectacles/)**. Enable the repository:
+
+```bash
+sudo dnf copr enable brunonlinespace/linspectacles
+```
+
+Install only the Hub:
+
+```bash
+sudo dnf install linspectacles-hub
+```
+
+Install the Hub with the recommended official Hub Modules:
+
+```bash
+sudo dnf install linspectacles
+```
+
+Install the complete official applet collection without the Hub:
+
+```bash
+sudo dnf install linspectacles-applets
+```
+
+Install the complete LinSpectacles suite — Hub, official Hub Modules and all official applets:
+
+```bash
+sudo dnf install linspectacles-full
+```
+
+The dependency-only metapackages are maintained in **[LinSpectacles Metapackages](https://github.com/linspectacles/linspectacles/tree/main/metapackages)**. Individual Hub, module and applet RPMs remain independently installable.
+
+---
+
 ## Interface
 
-### Dashboard
+### The Dashboard
 
 Dashboard is the Hub's only built-in content page. It reports host-known state without opening applets or running their scans.
 
@@ -75,9 +144,9 @@ Inspection Coverage can be filtered with **Enabled Only** and **Loaded Only**. W
 
 Enabled Hub Modules may contribute Dashboard content, Hub State items and additional Inspection Coverage information. Their Dashboard contributions can be hidden without disabling the module itself.
 
-### Sidebar
+### The Sidebar
 
-Dashboard remains fixed at the top of the sidebar, identified by a house icon.
+Dashboard button remains fixed at the top of the sidebar, identified by a house icon.
 
 Enabled applets appear beneath it as inspection views. A green indicator identifies applets loaded into the current Hub session, independently of which applet is selected. An enabled organizer module may provide a richer navigation model while the Hub retains ownership of applet activation and lifecycle.
 
@@ -87,26 +156,49 @@ Right-clicking an applet offers **Launch Standalone...** and, where supported, *
 
 ### Documentation, About and contextual help
 
-The Hub has no Help or Tools menu. **F1** opens Hub documentation. **Configuration → About** is the single About surface and provides README, License, Repository and Issues links. Enabled modules may contribute compact contextual actions above **Launch Standalone...**; Encyclopedia's **What's This?** uses this surface.
+The Hub has been desigen to be intuitive, button-driven and with a single source of truth: **Configuration → About** provides README, License, Repository and Issues links. **F1** opens this documentation directly. Enabled modules may contribute compact contextual actions above **Launch Standalone...**; Encyclopedia's **What's This?** uses this surface.
 
 ### Hub shortcuts
 
 | Shortcut | Action |
 | --- | --- |
-| `Ctrl+,` | Previous applet |
 | `Ctrl+.` | Next applet |
-| `Ctrl+F` | Focus applet search |
+| `Ctrl+,` | Previous applet |
 | `Ctrl+W` | Dashboard |
 | `Ctrl+Shift+/` | Open Configuration... |
-| `F5` | Launch active applet standalone |
+| `Ctrl+Shift+F` | Focus applet search |
 | `F1` | Hub documentation |
+| `F5` | Launch active applet standalone |
 | `Shift+F1` | What's This? when provided by Encyclopedia |
 
-## Applets
+### Command-line options
 
-An **applet** is a focused inspection application that can run independently or integrate into LinSpectacles Hub.
+The installed Hub command is `linspectacles`. Run it without arguments to launch the GUI. Terminal-only help, version and component-information commands do not start the graphical interface.
 
-Applets do not depend on the Hub and must not import `linspectacles.*` merely to function standalone.
+| Command | Behaviour |
+| --- | --- |
+| `linspectacles -h` or `linspectacles --help` | Show command-line help |
+| `linspectacles -v` or `linspectacles --version` | Show the installed Hub version |
+| `linspectacles --component-info` | Print Suite Pythoine component JSON |
+| `linspectacles --suite-pythoine` | Launch in Suite Pythoine mode |
+| `linspectacles --list-applets` | List discovered applets, versions, sources and enabled states |
+| `linspectacles --list-modules` | List discovered Hub Modules, versions, sources and enabled states |
+| `linspectacles --paths` | Show Hub configuration and User/package-managed component paths |
+| `linspectacles --runtime` | Show the current Hub runtime mode |
+| `linspectacles --list-shortcuts` | List built-in Hub keyboard shortcuts |
+| `linspectacles --diagnostics` | Check Hub configuration and installed component manifests without changing them |
+| `linspectacles --open APPLET_ID` | Start the GUI with an enabled applet selected |
+| `linspectacles --launch` | Start the GUI directly on Dashboard |
+| `linspectacles --refresh` | Ask the running Hub to rediscover installed applets and modules, without scanning Linux |
+| `linspectacles --restart` | Gracefully restart the running Hub application, not the operating system |
+
+Unsupported arguments report an error and suggest `--help`.
+
+---
+
+# Applets
+
+An **applet** is a focused inspection application that can run independently or integrate into LinSpectacles Hub. Applets do not depend on the Hub to function standalone. The full applet index is available here: <https://github.com/linspectacles/>
 
 ### Applet discovery
 
@@ -139,7 +231,7 @@ A normal User applet with a nested implementation looks like:
 
 ### Applet management
 
-Use **Configuration... → Applets** to inspect discovered copies and manage the runtime-owned User source. The Hub-owned page includes permanent applet search; `Ctrl+F` focuses search, and type-to-search works from Dashboard/sidebar navigation contexts without requiring Applet Organizer.
+Use **Configuration... → Applets** to inspect discovered copies and manage the runtime-owned User source. The Hub-owned page includes permanent applet search; `Ctrl+Shift+F` focuses search, and type-to-search works from Dashboard/sidebar navigation contexts without requiring Applet Organizer.
 
 **Add Applet...**, ZIP drag-and-drop installation and updates, **Remove**, and **Open User Applets Folder** operate only on the active User source. Package-managed applets remain visible but are package-provider owned and cannot be replaced or deleted by LinSpectacles.
 
@@ -149,111 +241,13 @@ When the same logical component is already installed in the User store, only a n
 
 For source builds, **Configuration → Runtime** can migrate the Hub between Portable and Integrated. Configuration is copied to the target runtime; manual applets/modules may be copied optionally; existing destination component folders are never overwritten; the old side is left intact; desktop integration is removed/created as appropriate; and the Hub restarts using the target paths.
 
-```bash
-python3 main.py --suite-pythoine
-```
+---
 
-which launches the same application, while:
+# More about LinSpectacles Hub
 
-```bash
-python3 main.py --component-info
-```
+> Expose the subsystem. Preserve the evidence. Keep the tool focused.
 
-prints the component descriptor as JSON.
-
-The descriptor identifies LinSpectacles as a portable Linux **Extension**, with no file-routing or new-file role.
-
-## Running from source
-
-LinSpectacles Hub requires **Python 3** and **PyQt6**.
-
-From the source root:
-
-```bash
-python3 main.py
-```
-
-Useful launch forms:
-
-```bash
-python3 main.py --suite-pythoine
-python3 main.py --component-info
-```
-
-Applet-specific dependencies belong to the individual applets rather than to the Hub.
-
-## Command-line options
-
-The installed Hub command is `linspectacles`. Run it without arguments to launch the GUI. Terminal-only help, version and component-information commands do not start the graphical interface.
-
-| Command | Behaviour |
-| --- | --- |
-| `linspectacles -h` or `linspectacles --help` | Show command-line help |
-| `linspectacles -v` or `linspectacles --version` | Show the installed Hub version |
-| `linspectacles --component-info` | Print Suite Pythoine component JSON |
-| `linspectacles --suite-pythoine` | Launch in Suite Pythoine mode |
-| `linspectacles --list-applets` | List discovered applets, versions, sources and enabled states |
-| `linspectacles --list-modules` | List discovered Hub Modules, versions, sources and enabled states |
-| `linspectacles --paths` | Show Hub configuration and User/package-managed component paths |
-| `linspectacles --runtime` | Show the current Hub runtime mode |
-| `linspectacles --list-shortcuts` | List built-in Hub keyboard shortcuts |
-| `linspectacles --diagnostics` | Check Hub configuration and installed component manifests without changing them |
-| `linspectacles --open APPLET_ID` | Start the GUI with an enabled applet selected |
-| `linspectacles --launch` | Start the GUI directly on Dashboard |
-| `linspectacles --refresh` | Ask the running Hub to rediscover installed applets and modules, without scanning Linux |
-| `linspectacles --restart` | Gracefully restart the running Hub application, not the operating system |
-
-Unsupported arguments report an error and suggest `--help`.
-
-## Installing on Fedora
-
-LinSpectacles packages are published through COPR. Enable the repository:
-
-```bash
-sudo dnf copr enable brunonlinespace/linspectacles
-```
-
-Install only the Hub:
-
-```bash
-sudo dnf install linspectacles-hub
-```
-
-Install the Hub with the recommended official Hub Modules:
-
-```bash
-sudo dnf install linspectacles
-```
-
-Install the complete official applet collection without the Hub:
-
-```bash
-sudo dnf install linspectacles-applets
-```
-
-Install the complete LinSpectacles suite — Hub, official Hub Modules and all official applets:
-
-```bash
-sudo dnf install linspectacles-full
-```
-
-The dependency-only metapackages are maintained in **[LinSpectacles Metapackages](https://github.com/linspectacles/linspectacles/tree/main/metapackages)**. Individual Hub, module and applet RPMs remain independently installable.
-
-## Fedora RPM build
-
-The Hub repository carries its RPM packaging under:
-
-```text
-packaging/rpm/
-```
-
-On Fedora, the included build script creates the RPM/SRPM artifacts used for COPR testing and publication. RPM packaging remains separate from normal Hub runtime behavior.
-
-## Current release
-
-**0.3.6** adds `--refresh` and `--restart` for controlling an already-running Hub through a private local connection. Refresh rediscovers applet and module manifests without triggering inspections or loading new component code. Restart closes and relaunches LinSpectacles Hub only; neither command reboots Linux or changes system services. If the Hub is not running, the command reports an error instead of launching it.
-
-## Configuration storage
+### Configuration storage
 
 **Source — Portable** stores host preferences beneath the Hub tree:
 
@@ -269,7 +263,17 @@ ${XDG_CONFIG_HOME:-~/.config}/linspectacles/
 
 Manual applets/modules likewise follow runtime ownership: internal for Source Portable, XDG user data for Integrated/Packaged. Module data is namespaced within the active configuration model so one module cannot accidentally share another module's state.
 
-## Branding
+### Fedora RPM build
+
+The Hub repository carries its RPM packaging under:
+
+```text
+packaging/rpm/
+```
+
+On Fedora, the included build script creates the RPM/SRPM artifacts used for COPR testing and publication. RPM packaging remains separate from normal Hub runtime behavior.
+
+### Branding
 
 The approved LinSpectacles mark is stored under `assets/` and is used for application identity and About presentation.
 
@@ -299,19 +303,19 @@ Publisher/editor identity:
 brunonlinespace
 ```
 
-## License
+### License
 
 LinSpectacles Hub is licensed under the **GNU General Public License v3.0 or later**.
 
 See `LICENSE` for the complete license text.
 
-Copyright © 2026 **brunonlinespace**.
+Copyright © 2026 Bruno G. Machado (**[brunonlinespace](https://github.com/brunonlinespace/)**).
 
-## Links
+### Links
 
 - LinSpectacles Hub: <https://github.com/linspectacles/linspectacles-hub>
-- LinSpectacles Modules: <https://github.com/linspectacles/linspectacles/tree/main/modules>
+- LinSpectacles Hub Issues: <https://github.com/linspectacles/linspectacles-hub/issues>
+- LinSpectacles Hub Modules: <https://github.com/linspectacles/linspectacles/tree/main/modules>
+- LinSpectacles Applet Index: <https://github.com/linspectacles/>
 - LinSpectacles Metapackages: <https://github.com/linspectacles/linspectacles/tree/main/metapackages>
-- Issues: <https://github.com/linspectacles/linspectacles-hub/issues>
-- LinSpectacles organization: <https://github.com/linspectacles/>
-- brunonlinespace: <https://github.com/brunonlinespace/>
+- Publisher: <https://github.com/brunonlinespace/>

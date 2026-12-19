@@ -1,0 +1,29 @@
+{
+  "id": "linspectacles",
+  "name": "LinSpectacles",
+  "description": "LinSpectacles Hub — Linux Inspection Suite",
+  "portable_command": [
+    "main.py"
+  ],
+  "icon": "linspectacles/assets/linspectacles-logo.png",
+  "version": "0.3.8",
+  "release_date": "2026-12-15",
+  "publisher": "brunonlinespace",
+  "repository": "https://github.com/linspectacles/linspectacles-hub",
+  "tagline": "Expose. Explore. Explain.",
+  "desktop_id": "io.github.brunonlinespace.linspectacles",
+  "component_kind": "extension",
+  "publisher_id": "brunonlinespace",
+  "appstream_id": "io.github.brunonlinespace.linspectacles",
+  "capabilities": {
+    "routing": false,
+    "open": true,
+    "create": false
+  },
+  "desktop_categories": [
+    "Utility"
+  ],
+  "startup_wm_class": "linspectacles",
+  "summary": "LinSpectacles Hub — Linux Inspection Suite",
+  "project_license": "GPL-3.0-or-later"
+}

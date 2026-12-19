@@ -30,6 +30,12 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.8" date="2026-12-19" type="stable">
+      <description><p>Updates applet finder keybind to Ctrl+Shift+F instead of Ctrl+F.</p></description>
+    </release>
+    <release version="0.3.7" date="2026-12-11" type="stable">
+      <description><p>Prevents blanket child-widget background painting while preserving existing dark containers and native chooser handling.</p></description>
+    </release>
     <release version="0.3.6" date="2026-12-07" type="stable">
       <description><p>Adds a private local terminal control channel for refreshing Hub inventories or restarting the Hub only.</p></description>
     </release>

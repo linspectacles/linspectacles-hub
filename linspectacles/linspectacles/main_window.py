@@ -191,7 +191,7 @@ class Linspectacles(ComponentInstallHost, NavigationHost, DashboardHost, ModuleH
         self.addAction(self.next_applet_action)
 
         self.find_applet_action = QAction("Find Applet", self)
-        self.find_applet_action.setShortcut("Ctrl+F")
+        self.find_applet_action.setShortcut("Ctrl+Shift+F")
         self.find_applet_action.triggered.connect(self._focus_applet_search)
         self.addAction(self.find_applet_action)
 

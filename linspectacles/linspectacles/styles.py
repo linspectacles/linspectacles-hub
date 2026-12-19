@@ -1,5 +1,6 @@
 DARK_STYLESHEET = r"""
-QMainWindow, QWidget { background-color: #1e1e1e; color: #dcdcdc; font-family: "Segoe UI", Ubuntu, sans-serif; font-size: 10pt; }
+QWidget { color: #dcdcdc; font-family: "Segoe UI", Ubuntu, sans-serif; font-size: 10pt; }
+QMainWindow, QDialog, QScrollArea { background-color: #1e1e1e; }
 QTabWidget::pane { border: 1px solid #333333; background-color: #1e1e1e; }
 QTabBar::tab { background-color: #2d2d2d; color: #aaaaaa; padding: 8px 16px; border: 1px solid #333333; border-radius: 4px; margin-right: 2px; }
 QTabBar::tab:selected { background-color: #007acc; color: #ffffff; font-weight: bold; }
