@@ -268,7 +268,7 @@ Manual applets/modules likewise follow runtime ownership: internal for Source Po
 The Hub repository carries its RPM packaging under:
 
 ```text
-packaging/rpm/
+linspectacles/packaging/rpm/
 ```
 
 On Fedora, the included build script creates the RPM/SRPM artifacts used for COPR testing and publication. RPM packaging remains separate from normal Hub runtime behavior.
