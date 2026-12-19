@@ -20,8 +20,6 @@ The Hub provides the Dashboard, sidebar navigation, configuration, applet discov
 
 The Hub source release is deliberately **Hub-only**: applet and Hub Module payloads are released separately and can follow their own version and packaging cadence.
 
-> **Applets inspect. The Hub connects, organizes and contextualizes.**
-
 <p align="center">
   <a href="https://github.com/linspectacles/linspectacles/blob/main/screenshots/hub/linspectacles-hub.png">
     <img
@@ -31,6 +29,8 @@ The Hub source release is deliberately **Hub-only**: applet and Hub Module paylo
     >
   </a>
 </p>
+
+> **Applets inspect. The Hub connects, organizes and contextualizes them.**
 
 ### Highlights
 
@@ -57,7 +57,7 @@ The Hub source release is deliberately **Hub-only**: applet and Hub Module paylo
 
 ## Setting up LinSpectacles Hub
 
-There are three ways LinSpectacles Hub can run:
+There are three ways in which LinSpectacles Hub can launch:
 
 - Run it directly from source
 - Install it as a **[Suite Pythoine](https://github.com/pythoine/suite/)** component
@@ -146,7 +146,7 @@ Enabled Hub Modules may contribute Dashboard content, Hub State items and additi
 
 ### The Sidebar
 
-Dashboard button remains fixed at the top of the sidebar, identified by a house icon.
+Sidebar is always visible. Dashboard button remains fixed at the top of the sidebar, identified by a house icon.
 
 Enabled applets appear beneath it as inspection views. A green indicator identifies applets loaded into the current Hub session, independently of which applet is selected. An enabled organizer module may provide a richer navigation model while the Hub retains ownership of applet activation and lifecycle.
 
@@ -156,7 +156,7 @@ Right-clicking an applet offers **Launch Standalone...** and, where supported, *
 
 ### Documentation, About and contextual help
 
-The Hub has been desigen to be intuitive, button-driven and with a single source of truth: **Configuration → About** provides README, License, Repository and Issues links. **F1** opens this documentation directly. Enabled modules may contribute compact contextual actions above **Launch Standalone...**; Encyclopedia's **What's This?** uses this surface.
+Hub has been designed to be intuitive, button-driven and with a single source of truth: **Configuration → About** provides README, License, Repository and Issues links. **F1** opens this documentation directly. Enabled modules may contribute compact contextual actions above **Launch Standalone...**; Encyclopedia's **What's This?** uses this surface.
 
 ### Hub shortcuts
 
@@ -198,7 +198,9 @@ Unsupported arguments report an error and suggest `--help`.
 
 # Applets
 
-An **applet** is a focused inspection application that can run independently or integrate into LinSpectacles Hub. Applets do not depend on the Hub to function standalone. The full applet index is available here: <https://github.com/linspectacles/>
+An **applet** is a focused inspection application that can run independently or integrate into LinSpectacles Hub. Applets do not depend on the Hub to function standalone.
+
+Full applet index is available here: <https://github.com/linspectacles/>
 
 ### Applet discovery
 
@@ -245,8 +247,6 @@ For source builds, **Configuration → Runtime** can migrate the Hub between Por
 
 # More about LinSpectacles Hub
 
-> Expose the subsystem. Preserve the evidence. Keep the tool focused.
-
 ### Configuration storage
 
 **Source — Portable** stores host preferences beneath the Hub tree:
@@ -276,6 +276,8 @@ On Fedora, the included build script creates the RPM/SRPM artifacts used for COP
 ### Branding
 
 The approved LinSpectacles mark is stored under `assets/` and is used for application identity and About presentation.
+
+> Expose the subsystem. Preserve the evidence. Keep the tool focused
 
 Project identity:
 
