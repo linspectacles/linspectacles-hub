@@ -277,8 +277,6 @@ On Fedora, the included build script creates the RPM/SRPM artifacts used for COP
 
 The approved LinSpectacles mark is stored under `assets/` and is used for application identity and About presentation.
 
-> Expose the subsystem. Preserve the evidence. Keep the tool focused
-
 Project identity:
 
 ```text
