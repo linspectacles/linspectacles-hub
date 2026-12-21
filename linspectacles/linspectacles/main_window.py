@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
 )
 
 from . import (APP_NAME, ORGANIZATION_ID, ORGANIZATION_URL, REPOSITORY, VERSION)
-from .applets import AppletRegistry
+from .applets import AppletRegistry, normalize_applet_id
 from .config import PortableConfig
 from .modules import EventBus, ModuleRegistry
 from .migration import copy_legacy_manual_root
@@ -35,6 +35,7 @@ from .ui.dashboard import DashboardHost
 from .module_host import ModuleHost
 from .applet_host import AppletHost
 from .cli_control import LocalControlServer
+from .distribution import readme_path
 
 class Linspectacles(ComponentInstallHost, NavigationHost, DashboardHost, ModuleHost, AppletHost, QMainWindow):
     def _set_context_window_title(self, context):
@@ -221,7 +222,7 @@ class Linspectacles(ComponentInstallHost, NavigationHost, DashboardHost, ModuleH
         self.menuBar().setVisible(False)
 
     def open_documentation(self):
-        readme = self.program_root / "README.md"
+        readme = readme_path(self.program_root)
         if readme.is_file():
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(readme)))
             return
@@ -338,6 +339,16 @@ class Linspectacles(ComponentInstallHost, NavigationHost, DashboardHost, ModuleH
 
     def _handle_terminal_control(self, action):
         """Perform only Hub-owned operations on the GUI event-loop thread."""
+        if action == "config":
+            if self._restart_requested or QApplication.activeModalWidget() is not None:
+                return {"ok": False, "message": "Hub is busy; close the active dialog first."}
+            def show_configuration():
+                self.showNormal() if self.isMinimized() else self.show()
+                self.raise_()
+                self.activateWindow()
+                self.open_configuration()
+            QTimer.singleShot(0, show_configuration)
+            return {"ok": True, "message": "Opening Hub Configuration."}
         if action == "refresh":
             if self._component_update_pending:
                 return {"ok": False, "message": "Hub has updated component files; restart required before refresh."}
@@ -430,7 +441,7 @@ class Linspectacles(ComponentInstallHost, NavigationHost, DashboardHost, ModuleH
             lazy_load=self.config.lazy_load_utilities,
         )
 
-def run(program_root, integrated_source=False, startup_applet_id=None, force_dashboard=False):
+def run(program_root, integrated_source=False, startup_applet_id=None, force_dashboard=False, startup_configuration=False):
     app = QApplication(sys.argv)
     app.setApplicationName("LinSpectacles Hub")
     app.setApplicationDisplayName("LinSpectacles Hub")
@@ -442,6 +453,12 @@ def run(program_root, integrated_source=False, startup_applet_id=None, force_das
     suite = Linspectacles(program_root, integrated_source=integrated_source)
     if startup_applet_id is not None:
         requested = startup_applet_id.strip()
+        if ":" not in requested:
+            try:
+                requested = normalize_applet_id(requested)
+            except ValueError as exc:
+                print(f"linspectacles: {exc}", file=sys.stderr)
+                return 2
         # Logical IDs are used in ordinary navigation. Never choose by version:
         # the Hub preference resolves User vs Package-managed copies.
         match = next((m for m in suite.preferred_applet_manifests()
@@ -468,6 +485,8 @@ def run(program_root, integrated_source=False, startup_applet_id=None, force_das
     except (OSError, RuntimeError) as exc:
         # Existing independent Hub windows retain their normal launch behaviour.
         print(f"LinSpectacles Hub control unavailable: {exc}", file=sys.stderr)
+    if startup_configuration:
+        QTimer.singleShot(0, suite.open_configuration)
     result = app.exec()
     if notifier is not None:
         notifier.setEnabled(False)

@@ -30,6 +30,9 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.9" date="2026-12-20" type="stable">
+      <description><p>Expands the Hub command-line interface and corrects source package integration.</p></description>
+    </release>
     <release version="0.3.8" date="2026-12-19" type="stable">
       <description><p>Updates applet finder keybind to Ctrl+Shift+F instead of Ctrl+F.</p></description>
     </release>

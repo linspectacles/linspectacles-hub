@@ -14,10 +14,12 @@ def _load_target_main():
     if not TARGET_MAIN.is_file():
         raise FileNotFoundError(f"Target entry point not found: {TARGET_MAIN}")
 
-    # Search folder/ first if linspectacles lives there, then ROOT_DIR.
-    for candidate in (str(FOLDER_DIR), str(ROOT_DIR)):
-        if candidate not in sys.path:
-            sys.path.insert(0, candidate)
+    # Import the inner application package ahead of the outer wrapper.
+    sys.dont_write_bytecode = True
+    for candidate in (str(ROOT_DIR), str(FOLDER_DIR)):
+        if candidate in sys.path:
+            sys.path.remove(candidate)
+        sys.path.insert(0, candidate)
 
     spec = importlib.util.spec_from_file_location("linspectacles_folder_main", TARGET_MAIN)
     if spec is None or spec.loader is None:

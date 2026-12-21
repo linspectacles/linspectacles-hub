@@ -49,7 +49,12 @@ def check_hub(paths):
     errors = []
     print('LinSpectacles Hub diagnostics (read-only)')
     print(f'Runtime: {paths.runtime.display_name}')
-    print(f'Configuration: {paths.config_file}')
+    print(f'Configuration directory: {paths.config_root}')
+    print(f'Configuration file: {paths.config_file}')
+    print(f'User applets: {paths.active_manual_applet_store}')
+    print(f'User modules: {paths.active_manual_module_store}')
+    print(f'Package-managed applets: {paths.system_applet_store}')
+    print(f'Package-managed modules: {paths.system_module_store}')
     if paths.config_file.exists():
         try:
             data = json.loads(paths.config_file.read_text(encoding='utf-8'))

@@ -10,6 +10,8 @@ import shlex
 import sys
 from pathlib import Path
 
+from .distribution import launch_targets
+
 
 def _xdg_data_home():
     value = os.environ.get("XDG_DATA_HOME", "").strip()
@@ -66,7 +68,7 @@ def _desktop_target(entry):
 
 
 def matching_source_launchers(program_root):
-    target = (Path(program_root).resolve() / "main.py").resolve()
+    targets = {p.resolve() for p in launch_targets(program_root)}
     directory = applications_dir()
     try:
         entries = list(directory.glob("*.desktop"))
@@ -77,7 +79,7 @@ def matching_source_launchers(program_root):
     for entry in entries:
         for candidate_text in _desktop_target(entry):
             try:
-                if Path(candidate_text).expanduser().resolve() == target:
+                if Path(candidate_text).expanduser().resolve() in targets:
                     matches.append(entry)
                     break
             except (OSError, RuntimeError):
@@ -143,6 +145,9 @@ def remove_source_launchers(program_root):
     for entry in matching_source_launchers(program_root):
         try:
             text = entry.read_text(encoding="utf-8", errors="replace")
+            if any(line.strip().startswith("X-Suite-Pythoine-PortableMain=")
+                   for line in text.splitlines()):
+                continue  # Desktop integration owned by Suite Pythoine.
             entry.unlink()
             removed.append((entry, text))
         except OSError as exc:

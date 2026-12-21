@@ -117,7 +117,7 @@ class LocalControlServer:
                     data = connection.recv(MAX_REQUEST)
                     request = json.loads(data.decode('utf-8').strip())
                     action = request.get('command') if isinstance(request, dict) else None
-                    if action not in ('refresh', 'restart'):
+                    if action not in ('refresh', 'restart', 'config'):
                         raise ValueError('Unsupported Hub control request')
                     response = handler(action)
                     if not isinstance(response, dict) or not isinstance(response.get('ok'), bool):

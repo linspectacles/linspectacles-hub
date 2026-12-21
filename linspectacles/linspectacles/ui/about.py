@@ -8,6 +8,8 @@ import json
 import sys
 from pathlib import Path
 
+from ..distribution import readme_path
+
 from PyQt6.QtCore import QEvent, QProcess, QSize, Qt, QUrl
 from PyQt6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPixmap
 from PyQt6.QtWidgets import (
@@ -125,7 +127,7 @@ class AboutDialog(QDialog):
         license_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         root.addWidget(license_label)
 
-        readme_url = QUrl.fromLocalFile(str(self.program_root / "README.md")).toString()
+        readme_url = QUrl.fromLocalFile(str(readme_path(self.program_root))).toString()
         license_url = QUrl.fromLocalFile(str(self.program_root / "LICENSE")).toString()
         issues_url = REPOSITORY.rstrip("/") + "/issues"
         links = QLabel(

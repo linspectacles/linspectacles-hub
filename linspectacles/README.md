@@ -1,15 +1,27 @@
 # LinSpectacles Hub — implementation and release notes
 
-<p align="center"><img src="../assets/linspectacles-logo.png" alt="LinSpectacles penguin X-ray roundel" width="180"></p>
+<p align="center"><img src="assets/linspectacles-logo.png" alt="LinSpectacles penguin X-ray roundel" width="180"></p>
 
 > Repository front page: [`../README.md`](../README.md)
 
-**Version 0.3.8** · Organisation ID: **linspectacles** · Publisher/editor: **brunonlinespace** · GPLv3-or-later
+**Version 0.3.9** · Organisation ID: **linspectacles** · Publisher/editor: **brunonlinespace** · GPLv3-or-later
 
 **Expose. Explore. Explain.**
 
 Dark-only, read-only Linux inspection utilities with removable standalone applets and an optional Portable/Integrated source Hub runtime.
 
+
+### 0.3.9 — CLI and integration corrections
+
+- Adds the agreed grouped CLI commands, Quick Tour and runtime-aware diagnostics with paths.
+- Restores valid component metadata queries and desktop-launcher detection for the outer source wrapper; the single canonical descriptor is at the distribution root.
+- Uses the public README for documentation and corrects remaining search shortcut references. RPM builds ship the public README and preserve implementation notes.
+- No Hub self-updater, stylesheet change or new applet/module payload.
+
+### 0.3.8 — manual update
+
+- Changes Hub applet search to Ctrl+Shift+F.
+- Adapts the source archive structure to Suite Pythoine's acceptance contract.
 
 ### 0.2.2 — contextual Hub window titles
 
@@ -425,7 +437,7 @@ The host requires Python 3 and PyQt6. Applets own their additional requirements 
 - **Source — Integrated** uses `${XDG_CONFIG_HOME:-~/.config}/linspectacles/` for Hub preferences/state and XDG data roots.
 - **Packaged** is always integrated and uses the same XDG mutable state while package-owned code/components remain immutable.
 - 0.1.6 supersedes the temporary Shared / Portable / Custom manual-location selector: runtime mode now owns the User component location.
-- `suite-pythoine-extension.json` — extension identity/launch descriptor.
+- `../suite-pythoine-component.json` — authoritative source extension identity/launch descriptor.
 
 There is no AppImage builder or Windows installer. The Hub itself never runs as root; the optional Privileged Helpers module can perform explicit PolicyKit-mediated install/update/remove operations for narrowly declared read-only applet helpers.
 

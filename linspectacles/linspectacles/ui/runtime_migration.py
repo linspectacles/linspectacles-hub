@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import (
     QPushButton, QVBoxLayout,
 )
 
+from ..cli_guard import runtime_guard
 from ..migration import build_plan, migrate_source_runtime
 from ..runtime import SOURCE_INTEGRATED, SOURCE_PORTABLE
 
@@ -132,13 +133,14 @@ class RuntimeMigrationDialog(QDialog):
             QMessageBox.critical(self, "Runtime Migration", "Could not save the current LinSpectacles configuration.")
             return
         try:
-            self.result = migrate_source_runtime(
-                self.plan,
-                copy_applets=self.copy_applets.isChecked(),
-                copy_modules=self.copy_modules.isChecked(),
-                config_policy=policy,
-                skip_component_conflicts=True,
-            )
+            with runtime_guard(self.plan.target):
+                self.result = migrate_source_runtime(
+                    self.plan,
+                    copy_applets=self.copy_applets.isChecked(),
+                    copy_modules=self.copy_modules.isChecked(),
+                    config_policy=policy,
+                    skip_component_conflicts=True,
+                )
         except Exception as exc:
             QMessageBox.critical(self, "Runtime Migration", str(exc))
             return

@@ -8,7 +8,7 @@
 
 LinSpectacles is a modular Linux inspection ecosystem built around focused, read-only inspection utilities. While standalone-capable **[Applets](https://github.com/linspectacles/linspectacles/)** inspect Linux subsystems independently, **LinSpectacles Hub** provides an optional integrated workbench for discovering, organizing and using them together, with optional **Hub Modules** available to extend the workbench itself.
 
-Current release: **0.3.8**
+Current release: **0.3.9**
 
 Repository: <https://github.com/linspectacles/linspectacles-hub>
 
@@ -173,24 +173,73 @@ Hub has been designed to be intuitive, button-driven and with a single source of
 
 ### Command-line options
 
-The installed Hub command is `linspectacles`. Run it without arguments to launch the GUI. Terminal-only help, version and component-information commands do not start the graphical interface.
+The installed Hub command is `linspectacles`. Run it without arguments to launch Dashboard. From an extracted source release, use `python3 main.py` instead.
+
+#### Hub
+
+| Short | Long | Behaviour |
+| --- | --- | --- |
+| `-d` | `--diagnostics` | Read-only diagnostics, runtime and configuration/component paths |
+| `-l` | `--launch` | Launch Dashboard |
+| `-r` | `--refresh` | Rediscover components in the running Hub, without scanning Linux |
+| `-rs` | `--restart` | Gracefully restart the running Hub, not the operating system |
+| `-s` | `--shortcuts` | List built-in Hub keyboard shortcuts |
+| `-v` | `--version` | Show the Hub version |
+
+#### Configuration
 
 | Command | Behaviour |
 | --- | --- |
-| `linspectacles -h` or `linspectacles --help` | Show command-line help |
-| `linspectacles -v` or `linspectacles --version` | Show the installed Hub version |
-| `linspectacles --component-info` | Print Suite Pythoine component JSON |
-| `linspectacles --suite-pythoine` | Launch in Suite Pythoine mode |
-| `linspectacles --list-applets` | List discovered applets, versions, sources and enabled states |
-| `linspectacles --list-modules` | List discovered Hub Modules, versions, sources and enabled states |
-| `linspectacles --paths` | Show Hub configuration and User/package-managed component paths |
-| `linspectacles --runtime` | Show the current Hub runtime mode |
-| `linspectacles --list-shortcuts` | List built-in Hub keyboard shortcuts |
-| `linspectacles --diagnostics` | Check Hub configuration and installed component manifests without changing them |
-| `linspectacles --open APPLET_ID` | Start the GUI with an enabled applet selected |
-| `linspectacles --launch` | Start the GUI directly on Dashboard |
-| `linspectacles --refresh` | Ask the running Hub to rediscover installed applets and modules, without scanning Linux |
-| `linspectacles --restart` | Gracefully restart the running Hub application, not the operating system |
+| `-c`, `--config` | Open Hub Configuration (reuse the running Hub where available) |
+| `--config set-lazy on/off` | Set lazy loading; omit the value to offer a change to the opposite state |
+| `--config set-source user/package` | Set preferred component source; omit the value to offer a switch |
+| `--config user-folder` | Open the active user configuration folder |
+| `-cm`, `--config-migration portable/integrated` | Migrate a Source runtime; omit the target to offer the alternative mode |
+
+Migration accepts `-copy-applets` and/or `-copy-modules` to copy the corresponding User components. Without these flags only configuration and runtime integration are migrated. Existing component directories are skipped, not overwritten; an existing target configuration requires an explicit choice. Migration cannot change a Packaged runtime. Launch the Hub again after terminal migration.
+
+#### Applets
+
+| Short | Long | Behaviour |
+| --- | --- | --- |
+| `-a` | `--applet` | List applets if no argument is supplied |
+| | `--applet set-on APPLET_ID` | Enable installed applet |
+| | `--applet set-off APPLET_ID` | Disable installed applet |
+| | `--applet user-folder` | Open the runtime-owned User applet folder |
+| `-aa` | `--applet-add FILEPATH.zip` | Install or update a User applet |
+| `-al` | `--applet-list` | List applets, sources, versions and enablement |
+| `-ar` | `--applet-remove APPLET_ID` | Remove only the User copy |
+| `-o` | `--open APPLET_ID` | Open an enabled applet in the Hub; equivalent to `--applet APPLET_ID` |
+| `-as` | `--applet-standalone APPLET_ID` | Launch the selected installed applet standalone, without starting the Hub |
+| `-os` | `--open-standalone APPLET_ID` | Equivalent to `--applet-standalone APPLET_ID` |
+
+Logical applet IDs enable/disable all installed copies; source-qualified instance IDs can address a particular copy. Standalone launch follows the preferred component source and is independent of Hub enablement.
+
+#### Hub Modules
+
+| Short | Long | Behaviour |
+| --- | --- | --- |
+| `-m` | `--module` | List Hub Modules if no argument is supplied |
+| | `--module set-on MODULE_ID` | Enable the logical module |
+| | `--module set-off MODULE_ID` | Disable the logical module |
+| | `--module user-folder` | Open the runtime-owned User module folder |
+| `-ma` | `--module-add FILEPATH.zip` | Install or update a User module |
+| `-ml` | `--module-list` | List modules, sources, versions and enablement |
+| `-mr` | `--module-remove MODULE_ID` | Remove only the User copy |
+
+#### Help
+
+| Command | Behaviour |
+| --- | --- |
+| `-h`, `--help` | Terminal help |
+| `--help readme` | Open the public root README |
+| `--help tour` | Open the offline Quick Tour dialog |
+
+The Quick Tour opens on demand; it does not change startup behaviour or contextual applet help.
+
+Both short and long forms accept the same arguments. Terminal settings changes, component changes and runtime migration require the Hub to be closed; close older Hub versions sharing the same stores as well. Installation, removal and migration require confirmation. Add commands update only newer versions of an existing User component, preserving Hub settings. Package-managed component files are never installed, replaced or removed through these commands.
+
+`--component-info` prints the Suite Pythoine identity descriptor. `--suite-pythoine` supplies the Suite Pythoine launch context (Source Integrated unless an explicit runtime setting overrides it). It is not a separate application or a connection to Suite Pythoine.
 
 Unsupported arguments report an error and suggest `--help`.
 
@@ -307,7 +356,7 @@ brunonlinespace
 
 LinSpectacles Hub is licensed under the **GNU General Public License v3.0 or later**.
 
-See `LICENSE` for the complete license text.
+See `linspectacles/LICENSE` for the complete license text.
 
 Copyright © 2026 Bruno G. Machado (**[brunonlinespace](https://github.com/brunonlinespace/)**).
 

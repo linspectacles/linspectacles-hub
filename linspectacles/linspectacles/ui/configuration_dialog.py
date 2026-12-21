@@ -8,6 +8,8 @@ import json
 import sys
 from pathlib import Path
 
+from ..distribution import readme_path
+
 from PyQt6.QtCore import QEvent, QProcess, QSize, Qt, QUrl
 from PyQt6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPixmap
 from PyQt6.QtWidgets import (
@@ -217,7 +219,7 @@ class ConfigurationDialog(ComponentInstallHost, AppletsConfigurationHost, Module
         self.applets_tab_index = tabs.addTab(applets_page, "Applets")
         self.setAcceptDrops(True)
         find_applets_action = QAction("Find Applet", self)
-        find_applets_action.setShortcut("Ctrl+F")
+        find_applets_action.setShortcut("Ctrl+Shift+F")
         find_applets_action.triggered.connect(self._focus_applet_filter)
         self.addAction(find_applets_action)
 
@@ -538,7 +540,7 @@ class ConfigurationDialog(ComponentInstallHost, AppletsConfigurationHost, Module
         license_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         about_layout.addWidget(license_label)
 
-        readme_url = QUrl.fromLocalFile(str(program_root / "README.md")).toString()
+        readme_url = QUrl.fromLocalFile(str(readme_path(program_root))).toString()
         license_url = QUrl.fromLocalFile(str(program_root / "LICENSE")).toString()
         issues_url = REPOSITORY.rstrip("/") + "/issues"
         links = QLabel(

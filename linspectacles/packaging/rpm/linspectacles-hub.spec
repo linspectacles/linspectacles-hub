@@ -1,5 +1,5 @@
 Name:           linspectacles-hub
-Version:        0.3.8
+Version:        0.3.9
 Release:        1%{?dist}
 Summary:        Linux Inspection Suite
 License:        GPL-3.0-or-later
@@ -32,8 +32,8 @@ install -d "%{buildroot}%{_libexecdir}/linspectacles"
 install -d "%{buildroot}%{_libexecdir}/linspectacles/applets"
 install -d "%{buildroot}%{_libexecdir}/linspectacles/modules"
 install -m 0755 main.py "%{buildroot}%{_libexecdir}/linspectacles/main.py"
-install -m 0644 suite-pythoine-extension.json "%{buildroot}%{_libexecdir}/linspectacles/"
-install -m 0644 README.md APPLET-SDK.md MODULE-SDK.md LICENSE "%{buildroot}%{_libexecdir}/linspectacles/"
+install -m 0644 suite-pythoine-component.json "%{buildroot}%{_libexecdir}/linspectacles/"
+install -m 0644 README.md RELEASE-NOTES.md APPLET-SDK.md MODULE-SDK.md LICENSE "%{buildroot}%{_libexecdir}/linspectacles/"
 cp -a linspectacles "%{buildroot}%{_libexecdir}/linspectacles/"
 cp -a assets "%{buildroot}%{_libexecdir}/linspectacles/"
 find "%{buildroot}%{_libexecdir}/linspectacles" -type d -name __pycache__ -prune -exec rm -rf {} +
@@ -56,11 +56,12 @@ appstreamcli validate --no-net "%{buildroot}%{_metainfodir}/io.github.linspectac
 %files
 %license %{_libexecdir}/linspectacles/LICENSE
 %doc %{_libexecdir}/linspectacles/README.md
+%doc %{_libexecdir}/linspectacles/RELEASE-NOTES.md
 %doc %{_libexecdir}/linspectacles/APPLET-SDK.md
 %doc %{_libexecdir}/linspectacles/MODULE-SDK.md
 %{_bindir}/linspectacles
 %{_libexecdir}/linspectacles/main.py
-%{_libexecdir}/linspectacles/suite-pythoine-extension.json
+%{_libexecdir}/linspectacles/suite-pythoine-component.json
 %{_libexecdir}/linspectacles/linspectacles/
 %{_libexecdir}/linspectacles/assets/
 %dir %{_libexecdir}/linspectacles/applets
@@ -70,7 +71,10 @@ appstreamcli validate --no-net "%{buildroot}%{_metainfodir}/io.github.linspectac
 %{_metainfodir}/io.github.linspectacles.LinSpectacles.metainfo.xml
 
 %changelog
-* Fri Dec 18 2026 brunonlinespace - 0.3.7-1
+* Sun Dec 20 2026 brunonlinespace - 0.3.9-1
+- Add the agreed CLI command mapping and correct source/Suite Pythoine integration.
+
+* Fri Dec 18 2026 brunonlinespace - 0.3.8-1
 - Update applet finder to Ctrl+Shift+F instead of Ctrl+F.
 - Refactor for Pythoine compatibility.
 

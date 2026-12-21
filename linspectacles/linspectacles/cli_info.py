@@ -16,7 +16,7 @@ from .paths import RuntimePaths
 HUB_SHORTCUTS = (
     ("Ctrl+,", "Previous applet"),
     ("Ctrl+.", "Next applet"),
-    ("Ctrl+F", "Focus applet search"),
+    ("Ctrl+Shift+F", "Focus applet search"),
     ("Ctrl+W", "Dashboard"),
     ("Ctrl+Shift+/", "Open Configuration..."),
     ("F5", "Launch active applet standalone"),
@@ -57,7 +57,7 @@ def _applet_rows(paths):
     )
     registry.discover()
     return [
-        (m.applet_id, m.name, m.version, _source_name(m),
+        (m.applet_id, m.name, m.version, _source_name(m), m.instance_id,
          "Yes" if config.applet_enabled(m.instance_id, m.applet_id) else "No")
         for m in sorted(registry.manifests.values(),
                         key=lambda m: (m.name.casefold(), m.applet_id,
@@ -95,7 +95,7 @@ def _module_rows(paths):
         return any(m.enabled_by_default for m in copies)
 
     return [
-        (m.module_id, m.name, m.version, _source_name(m),
+        (m.module_id, m.name, m.version, _source_name(m), m.instance_id,
          "Yes" if enabled(m.module_id) else "No")
         for m in sorted(manifests,
                         key=lambda m: (m.name.casefold(), m.module_id,
@@ -103,30 +103,19 @@ def _module_rows(paths):
     ]
 
 
-def run_information_command(program_root, command):
+def run_information_command(program_root, command, integrated_source=False):
     """Print information without initializing Qt, importing plugins or writing state."""
-    paths = RuntimePaths.for_program(program_root)
+    paths = RuntimePaths.for_program(program_root, integrated_source=integrated_source)
     if command == "runtime":
         print(paths.runtime.display_name)
-    elif command == "paths":
-        for label, path in (
-            ("Runtime", paths.runtime.display_name),
-            ("Configuration directory", paths.config_root),
-            ("Configuration file", paths.config_file),
-            ("User applets", paths.active_manual_applet_store),
-            ("User modules", paths.active_manual_module_store),
-            ("Package-managed applets", paths.system_applet_store),
-            ("Package-managed modules", paths.system_module_store),
-        ):
-            print(f"{label}: {path}")
     elif command == "list-applets":
         rows = _applet_rows(paths)
-        _print_table(("ID", "Name", "Version", "Source", "Enabled"), rows)
+        _print_table(("ID", "Name", "Version", "Source", "Instance ID", "Enabled"), rows)
         if not rows:
             print("No applets discovered.")
     elif command == "list-modules":
         rows = _module_rows(paths)
-        _print_table(("ID", "Name", "Version", "Source", "Enabled"), rows)
+        _print_table(("ID", "Name", "Version", "Source", "Instance ID", "Enabled"), rows)
         if not rows:
             print("No Hub Modules discovered.")
         else:
