@@ -65,7 +65,7 @@ There are three ways in which LinSpectacles Hub can launch:
 
 LinSpectacles Hub should run on any Linux system provided the required dependencies are installed.
 
-### Running from source
+### Run it directly from source
 
 LinSpectacles Hub requires **Python 3** and **PyQt6**.
 
@@ -84,11 +84,11 @@ python3 main.py --component-info
 
 Applet-specific dependencies belong to the individual applets rather than to the Hub.
 
-### As a managed Suite Pythoine component
+### Install it as a Suite Pythoine managed component
 
 Drag-and-drop the ```.zip``` file directly onto the **[Suite Pythoine](https://github.com/pythoine/suite/)** Dashboard. The descriptor identifies LinSpectacles Hub as an **Extension**, with no file-routing or new-file role.
 
-### Installing as a system package on Fedora
+### Install it as a system package (Fedora only)
 
 LinSpectacles packages are published through **[COPR](https://copr.fedorainfracloud.org/coprs/brunonlinespace/linspectacles/)**. Enable the repository:
 
