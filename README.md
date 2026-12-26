@@ -21,9 +21,9 @@ The Hub provides the Dashboard, sidebar navigation, configuration, applet discov
 The Hub source release is deliberately **Hub-only**: applet and Hub Module payloads are released separately and can follow their own version and packaging cadence.
 
 <p align="center">
-  <a href="https://github.com/linspectacles/linspectacles/blob/main/screenshots/hub/linspectacles-hub.png">
+  <a href="https://linspectacles.github.io/screenshots/hub/linspectacles-hub.png">
     <img
-      src="https://raw.githubusercontent.com/linspectacles/linspectacles/main/screenshots/hub/linspectacles-hub.png"
+      src="https://linspectacles.github.io/screenshots/hub/linspectacles-hub.png"
       alt="LinSpectacles Hub screenshot"
       width="900"
     >
@@ -43,7 +43,7 @@ The Hub source release is deliberately **Hub-only**: applet and Hub Module paylo
 - Optional **lazy loading** so enabled applets are imported only when first opened.
 - Built-in **Dashboard** reports host-known state without triggering applet scans.
 - **Inspection Coverage** with Enabled Only and Loaded Only filters.
-- Independent **[Hub Modules](https://github.com/linspectacles/linspectacles/tree/main/modules)** for workbench capabilities that are not standalone inspectors.
+- Independent **[Hub Modules](https://github.com/linspectacles/linspectacles.github.io/tree/main/modules)** for workbench capabilities that are not standalone inspectors.
 - **Module API 8**, with compatibility for earlier Module APIs.
 - Logical-module **Enabled** and **Dashboard** controls.
 - Permissive offline module nue: uncatalogued installed modules remain valid.
@@ -65,7 +65,7 @@ There are three ways in which LinSpectacles Hub can launch:
 
 LinSpectacles Hub should run on any Linux system provided the required dependencies are installed.
 
-### Run it directly from source
+### Running from source
 
 LinSpectacles Hub requires **Python 3** and **PyQt6**.
 
@@ -84,11 +84,11 @@ python3 main.py --component-info
 
 Applet-specific dependencies belong to the individual applets rather than to the Hub.
 
-### Install it as a Suite Pythoine managed component
+### As a managed Suite Pythoine component
 
 Drag-and-drop the ```.zip``` file directly onto the **[Suite Pythoine](https://github.com/pythoine/suite/)** Dashboard. The descriptor identifies LinSpectacles Hub as an **Extension**, with no file-routing or new-file role.
 
-### Install it as a system package (Fedora only)
+### Installing as a system package on Fedora
 
 LinSpectacles packages are published through **[COPR](https://copr.fedorainfracloud.org/coprs/brunonlinespace/linspectacles/)**. Enable the repository:
 
@@ -120,7 +120,7 @@ Install the complete LinSpectacles suite — Hub, official Hub Modules and all o
 sudo dnf install linspectacles-full
 ```
 
-The dependency-only metapackages are maintained in **[LinSpectacles Metapackages](https://github.com/linspectacles/linspectacles/tree/main/metapackages)**. Individual Hub, module and applet RPMs remain independently installable.
+The dependency-only metapackages are maintained in **[LinSpectacles Metapackages](https://github.com/linspectacles/linspectacles.github.io/tree/main/metapackages)**. Individual Hub, module and applet RPMs remain independently installable.
 
 ---
 
@@ -154,9 +154,23 @@ When an applet is active, **Launch Standalone...** starts its declared standalon
 
 Right-clicking an applet offers **Launch Standalone...** and, where supported, **Options...** to open its existing settings dialog. Opening Options does not change the currently selected applet.
 
-### Documentation, About and contextual help
+### Documentation, Help and Configuration
 
 Hub has been designed to be intuitive, button-driven and with a single source of truth: **Configuration → About** provides README, License, Repository and Issues links. **F1** opens this documentation directly. Enabled modules may contribute compact contextual actions above **Launch Standalone...**; Encyclopedia's **What's This?** uses this surface.
+
+**Source — Portable** stores host preferences beneath the Hub tree:
+
+```text
+config/
+```
+
+**Source — Integrated** and **Packaged** use:
+
+```text
+${XDG_CONFIG_HOME:-~/.config}/linspectacles/
+```
+
+Manual applets/modules likewise follow runtime ownership: internal for Source Portable, XDG user data for Integrated/Packaged. Module data is namespaced within the active configuration model so one module cannot accidentally share another module's state.
 
 ### Hub shortcuts
 
@@ -171,81 +185,9 @@ Hub has been designed to be intuitive, button-driven and with a single source of
 | `F5` | Launch active applet standalone |
 | `Shift+F1` | What's This? when provided by Encyclopedia |
 
-### Command-line options
-
-The installed Hub command is `linspectacles`. Run it without arguments to launch Dashboard. From an extracted source release, use `python3 main.py` instead.
-
-#### Hub
-
-| Short | Long | Behaviour |
-| --- | --- | --- |
-| `-d` | `--diagnostics` | Read-only diagnostics, runtime and configuration/component paths |
-| `-l` | `--launch` | Launch Dashboard |
-| `-r` | `--refresh` | Rediscover components in the running Hub, without scanning Linux |
-| `-rs` | `--restart` | Gracefully restart the running Hub, not the operating system |
-| `-s` | `--shortcuts` | List built-in Hub keyboard shortcuts |
-| `-v` | `--version` | Show the Hub version |
-
-#### Configuration
-
-| Command | Behaviour |
-| --- | --- |
-| `-c`, `--config` | Open Hub Configuration (reuse the running Hub where available) |
-| `--config set-lazy on/off` | Set lazy loading; omit the value to offer a change to the opposite state |
-| `--config set-source user/package` | Set preferred component source; omit the value to offer a switch |
-| `--config user-folder` | Open the active user configuration folder |
-| `-cm`, `--config-migration portable/integrated` | Migrate a Source runtime; omit the target to offer the alternative mode |
-
-Migration accepts `-copy-applets` and/or `-copy-modules` to copy the corresponding User components. Without these flags only configuration and runtime integration are migrated. Existing component directories are skipped, not overwritten; an existing target configuration requires an explicit choice. Migration cannot change a Packaged runtime. Launch the Hub again after terminal migration.
-
-#### Applets
-
-| Short | Long | Behaviour |
-| --- | --- | --- |
-| `-a` | `--applet` | List applets if no argument is supplied |
-| | `--applet set-on APPLET_ID` | Enable installed applet |
-| | `--applet set-off APPLET_ID` | Disable installed applet |
-| | `--applet user-folder` | Open the runtime-owned User applet folder |
-| `-aa` | `--applet-add FILEPATH.zip` | Install or update a User applet |
-| `-al` | `--applet-list` | List applets, sources, versions and enablement |
-| `-ar` | `--applet-remove APPLET_ID` | Remove only the User copy |
-| `-o` | `--open APPLET_ID` | Open an enabled applet in the Hub; equivalent to `--applet APPLET_ID` |
-| `-as` | `--applet-standalone APPLET_ID` | Launch the selected installed applet standalone, without starting the Hub |
-| `-os` | `--open-standalone APPLET_ID` | Equivalent to `--applet-standalone APPLET_ID` |
-
-Logical applet IDs enable/disable all installed copies; source-qualified instance IDs can address a particular copy. Standalone launch follows the preferred component source and is independent of Hub enablement.
-
-#### Hub Modules
-
-| Short | Long | Behaviour |
-| --- | --- | --- |
-| `-m` | `--module` | List Hub Modules if no argument is supplied |
-| | `--module set-on MODULE_ID` | Enable the logical module |
-| | `--module set-off MODULE_ID` | Disable the logical module |
-| | `--module user-folder` | Open the runtime-owned User module folder |
-| `-ma` | `--module-add FILEPATH.zip` | Install or update a User module |
-| `-ml` | `--module-list` | List modules, sources, versions and enablement |
-| `-mr` | `--module-remove MODULE_ID` | Remove only the User copy |
-
-#### Help
-
-| Command | Behaviour |
-| --- | --- |
-| `-h`, `--help` | Terminal help |
-| `--help readme` | Open the public root README |
-| `--help tour` | Open the offline Quick Tour dialog |
-
-The Quick Tour opens on demand; it does not change startup behaviour or contextual applet help.
-
-Both short and long forms accept the same arguments. Terminal settings changes, component changes and runtime migration require the Hub to be closed; close older Hub versions sharing the same stores as well. Installation, removal and migration require confirmation. Add commands update only newer versions of an existing User component, preserving Hub settings. Package-managed component files are never installed, replaced or removed through these commands.
-
-`--component-info` prints the Suite Pythoine identity descriptor. `--suite-pythoine` supplies the Suite Pythoine launch context (Source Integrated unless an explicit runtime setting overrides it). It is not a separate application or a connection to Suite Pythoine.
-
-Unsupported arguments report an error and suggest `--help`.
-
 ---
 
-# Applets
+## Applets
 
 An **applet** is a focused inspection application that can run independently or integrate into LinSpectacles Hub. Applets do not depend on the Hub to function standalone.
 
@@ -294,35 +236,81 @@ For source builds, **Configuration → Runtime** can migrate the Hub between Por
 
 ---
 
-# More about LinSpectacles Hub
+## Command-line options
 
-### Configuration storage
+The installed Hub command is `linspectacles`. Run it without arguments to launch Dashboard. From an extracted source release, use `python3 main.py` instead.
 
-**Source — Portable** stores host preferences beneath the Hub tree:
+### Hub
 
-```text
-config/
-```
+| Short | Long | Behaviour |
+| --- | --- | --- |
+| `-d` | `--diagnostics` | Read-only diagnostics, runtime and configuration/component paths |
+| `-l` | `--launch` | Launch Dashboard |
+| `-r` | `--refresh` | Rediscover components in the running Hub, without scanning Linux |
+| `-rs` | `--restart` | Gracefully restart the running Hub, not the operating system |
+| `-s` | `--shortcuts` | List built-in Hub keyboard shortcuts |
+| `-v` | `--version` | Show the Hub version |
 
-**Source — Integrated** and **Packaged** use:
+### Configuration
 
-```text
-${XDG_CONFIG_HOME:-~/.config}/linspectacles/
-```
+| Command | Behaviour |
+| --- | --- |
+| `-c`, `--config` | Open Hub Configuration (reuse the running Hub where available) |
+| `--config set-lazy on/off` | Set lazy loading; omit the value to offer a change to the opposite state |
+| `--config set-source user/package` | Set preferred component source; omit the value to offer a switch |
+| `--config user-folder` | Open the active user configuration folder |
+| `-cm`, `--config-migration portable/integrated` | Migrate a Source runtime; omit the target to offer the alternative mode |
 
-Manual applets/modules likewise follow runtime ownership: internal for Source Portable, XDG user data for Integrated/Packaged. Module data is namespaced within the active configuration model so one module cannot accidentally share another module's state.
+Migration accepts `-copy-applets` and/or `-copy-modules` to copy the corresponding User components. Without these flags only configuration and runtime integration are migrated. Existing component directories are skipped, not overwritten; an existing target configuration requires an explicit choice. Migration cannot change a Packaged runtime. Launch the Hub again after terminal migration.
 
-### Fedora RPM build
+### Applets
 
-The Hub repository carries its RPM packaging under:
+| Short | Long | Behaviour |
+| --- | --- | --- |
+| `-a` | `--applet` | List applets if no argument is supplied |
+| | `--applet set-on APPLET_ID` | Enable installed applet |
+| | `--applet set-off APPLET_ID` | Disable installed applet |
+| | `--applet user-folder` | Open the runtime-owned User applet folder |
+| `-aa` | `--applet-add FILEPATH.zip` | Install or update a User applet |
+| `-al` | `--applet-list` | List applets, sources, versions and enablement |
+| `-ar` | `--applet-remove APPLET_ID` | Remove only the User copy |
+| `-o` | `--open APPLET_ID` | Open an enabled applet in the Hub; equivalent to `--applet APPLET_ID` |
+| `-as` | `--applet-standalone APPLET_ID` | Launch the selected installed applet standalone, without starting the Hub |
+| `-os` | `--open-standalone APPLET_ID` | Equivalent to `--applet-standalone APPLET_ID` |
 
-```text
-linspectacles/packaging/rpm/
-```
+Logical applet IDs enable/disable all installed copies; source-qualified instance IDs can address a particular copy. Standalone launch follows the preferred component source and is independent of Hub enablement.
 
-On Fedora, the included build script creates the RPM/SRPM artifacts used for COPR testing and publication. RPM packaging remains separate from normal Hub runtime behavior.
+### Hub Modules
 
-### Branding
+| Short | Long | Behaviour |
+| --- | --- | --- |
+| `-m` | `--module` | List Hub Modules if no argument is supplied |
+| | `--module set-on MODULE_ID` | Enable the logical module |
+| | `--module set-off MODULE_ID` | Disable the logical module |
+| | `--module user-folder` | Open the runtime-owned User module folder |
+| `-ma` | `--module-add FILEPATH.zip` | Install or update a User module |
+| `-ml` | `--module-list` | List modules, sources, versions and enablement |
+| `-mr` | `--module-remove MODULE_ID` | Remove only the User copy |
+
+### Help
+
+| Command | Behaviour |
+| --- | --- |
+| `-h`, `--help` | Terminal help |
+| `--help readme` | Open the public root README |
+| `--help tour` | Open the offline Quick Tour dialog |
+
+The Quick Tour opens on demand; it does not change startup behaviour or contextual applet help.
+
+Both short and long forms accept the same arguments. Terminal settings changes, component changes and runtime migration require the Hub to be closed; close older Hub versions sharing the same stores as well. Installation, removal and migration require confirmation. Add commands update only newer versions of an existing User component, preserving Hub settings. Package-managed component files are never installed, replaced or removed through these commands.
+
+`--component-info` prints the Suite Pythoine identity descriptor. `--suite-pythoine` supplies the Suite Pythoine launch context (Source Integrated unless an explicit runtime setting overrides it). It is not a separate application or a connection to Suite Pythoine.
+
+Unsupported arguments report an error and suggest `--help`.
+
+---
+
+## Branding
 
 The approved LinSpectacles mark is stored under `assets/` and is used for application identity and About presentation.
 
@@ -352,7 +340,7 @@ Publisher/editor identity:
 brunonlinespace
 ```
 
-### License
+## License
 
 LinSpectacles Hub is licensed under the **GNU General Public License v3.0 or later**.
 
@@ -360,11 +348,11 @@ See `linspectacles/LICENSE` for the complete license text.
 
 Copyright © 2026 Bruno G. Machado (**[brunonlinespace](https://github.com/brunonlinespace/)**).
 
-### Links
+## Links
 
 - LinSpectacles Hub: <https://github.com/linspectacles/linspectacles-hub>
 - LinSpectacles Hub Issues: <https://github.com/linspectacles/linspectacles-hub/issues>
-- LinSpectacles Hub Modules: <https://github.com/linspectacles/linspectacles/tree/main/modules>
+- LinSpectacles Hub Modules: <https://github.com/linspectacles/linspectacles.github.io/tree/main/modules>
 - LinSpectacles Applet Index: <https://github.com/linspectacles/>
-- LinSpectacles Metapackages: <https://github.com/linspectacles/linspectacles/tree/main/metapackages>
+- LinSpectacles Metapackages: <https://github.com/linspectacles/linspectacles.github.io/tree/main/metapackages>
 - Publisher: <https://github.com/brunonlinespace/>
