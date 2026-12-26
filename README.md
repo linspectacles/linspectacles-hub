@@ -6,7 +6,7 @@
 
 **Linux Inspection Suite — Expose. Explore. Explain.**
 
-LinSpectacles is a modular Linux inspection ecosystem built around focused, read-only inspection utilities. While standalone-capable **[Applets](https://github.com/linspectacles/linspectacles/)** inspect Linux subsystems independently, **LinSpectacles Hub** provides an optional integrated workbench for discovering, organizing and using them together, with optional **Hub Modules** available to extend the workbench itself.
+LinSpectacles is a modular Linux inspection ecosystem built around focused, read-only inspection utilities. While standalone-capable **[Applets](https://github.com/linspectacles/)** inspect Linux subsystems independently, **LinSpectacles Hub** provides an optional integrated workbench for discovering, organizing and using them together, with optional **Hub Modules** available to extend the workbench itself.
 
 Current release: **0.3.9**
 
@@ -61,7 +61,7 @@ There are three ways in which LinSpectacles Hub can launch:
 
 - Run it directly from source
 - Install it as a **[Suite Pythoine](https://github.com/pythoine/suite/)** component
-- Install it as a System Package from **[COPR](https://copr.fedorainfracloud.org/coprs/brunonlinespace/linspectacles/)** (Fedora-only for now)
+- Install it as a System Package from **[COPR](https://copr.fedorainfracloud.org/coprs/brunonlinespace/linspectacles/)** (Fedora-only, for now)
 
 LinSpectacles Hub should run on any Linux system provided the required dependencies are installed.
 
@@ -88,7 +88,7 @@ Applet-specific dependencies belong to the individual applets rather than to the
 
 Drag-and-drop the ```.zip``` file directly onto the **[Suite Pythoine](https://github.com/pythoine/suite/)** Dashboard. The descriptor identifies LinSpectacles Hub as an **Extension**, with no file-routing or new-file role.
 
-### Installing as a system package on Fedora
+### Installing as a system package (Fedora-only, for now)
 
 LinSpectacles packages are published through **[COPR](https://copr.fedorainfracloud.org/coprs/brunonlinespace/linspectacles/)**. Enable the repository:
 
@@ -156,7 +156,7 @@ Right-clicking an applet offers **Launch Standalone...** and, where supported, *
 
 ### Documentation, Help and Configuration
 
-Hub has been designed to be intuitive, button-driven and with a single source of truth: **Configuration → About** provides README, License, Repository and Issues links. **F1** opens this documentation directly. Enabled modules may contribute compact contextual actions above **Launch Standalone...**; Encyclopedia's **What's This?** uses this surface.
+Hub has been designed to be intuitive, button-driven and with a single source of truth: **F1** opens this documentation directly. **Configuration → About** provides README, License, Repository and Issues links. Enabled modules may contribute compact contextual actions above **Launch Standalone...**; Encyclopedia's **What's This?** uses this surface.
 
 **Source — Portable** stores host preferences beneath the Hub tree:
 
@@ -353,6 +353,7 @@ Copyright © 2026 Bruno G. Machado (**[brunonlinespace](https://github.com/bruno
 - LinSpectacles Hub: <https://github.com/linspectacles/linspectacles-hub>
 - LinSpectacles Hub Issues: <https://github.com/linspectacles/linspectacles-hub/issues>
 - LinSpectacles Hub Modules: <https://github.com/linspectacles/linspectacles.github.io/tree/main/modules>
-- LinSpectacles Applet Index: <https://github.com/linspectacles/>
+- LinSpectacles Applet Index: <https://github.com/linspectacles>
 - LinSpectacles Metapackages: <https://github.com/linspectacles/linspectacles.github.io/tree/main/metapackages>
-- Publisher: <https://github.com/brunonlinespace/>
+- LinSpectacles Website: <https://linspectacles.neocities.org>
+- Publisher: <https://github.com/brunonlinespace>
