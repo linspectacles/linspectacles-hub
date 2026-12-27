@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from ..distribution import readme_path
+from ..distribution import readme_path, license_path
 
 from PyQt6.QtCore import QEvent, QProcess, QSize, Qt, QUrl
 from PyQt6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPixmap
@@ -46,6 +46,33 @@ from PyQt6.QtWidgets import (
 
 from .. import APP_NAME, ORGANIZATION_ID, ORGANIZATION_URL, REPOSITORY, VERSION
 from ..paths import RuntimePaths
+
+def make_about_links(program_root, parent):
+    """Route the internal tour and existing external links from both About surfaces."""
+    readme_url = QUrl.fromLocalFile(str(readme_path(program_root))).toString()
+    license_url = QUrl.fromLocalFile(str(license_path(program_root))).toString()
+    issues_url = REPOSITORY.rstrip("/") + "/issues"
+    links = QLabel(
+        "<a href='linspectacles:quick-tour'>Quick Tour</a> &nbsp;·&nbsp; "
+        f"<a href='{license_url}'>License</a> &nbsp;·&nbsp; "
+        f"<a href='{readme_url}'>README</a> &nbsp;·&nbsp; "
+        f"<a href='{REPOSITORY}'>Repository</a> &nbsp;·&nbsp; "
+        f"<a href='{issues_url}'>Issues</a>",
+        parent,
+    )
+    links.setOpenExternalLinks(False)
+
+    def activate(target):
+        if target == "linspectacles:quick-tour":
+            from .quick_tour import show_quick_tour
+            show_quick_tour(parent)
+        else:
+            QDesktopServices.openUrl(QUrl(target))
+
+    links.linkActivated.connect(activate)
+    links.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    return links
+
 
 class AboutDialog(QDialog):
     """Pad-family style retained, modeless About dialog."""
@@ -127,18 +154,7 @@ class AboutDialog(QDialog):
         license_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         root.addWidget(license_label)
 
-        readme_url = QUrl.fromLocalFile(str(readme_path(self.program_root))).toString()
-        license_url = QUrl.fromLocalFile(str(self.program_root / "LICENSE")).toString()
-        issues_url = REPOSITORY.rstrip("/") + "/issues"
-        links = QLabel(
-            f"<a href='{readme_url}'>README</a> &nbsp;·&nbsp; "
-            f"<a href='{license_url}'>License</a> &nbsp;·&nbsp; "
-            f"<a href='{REPOSITORY}'>Repository</a> &nbsp;·&nbsp; "
-            f"<a href='{issues_url}'>Issues</a>"
-        )
-        links.setOpenExternalLinks(True)
-        links.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        root.addWidget(links)
+        root.addWidget(make_about_links(self.program_root, self))
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok)
         buttons.accepted.connect(self.accept)

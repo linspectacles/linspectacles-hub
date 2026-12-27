@@ -1,4 +1,4 @@
-"""Locate the published descriptor and README across source and RPM layouts."""
+"""Locate the published descriptor, README and LICENSE across source and RPM layouts."""
 from pathlib import Path
 
 DESCRIPTOR = "suite-pythoine-component.json"
@@ -16,6 +16,10 @@ def distribution_root(program_root):
 
 def readme_path(program_root):
     return distribution_root(program_root) / "README.md"
+
+
+def license_path(program_root):
+    return distribution_root(program_root) / "LICENSE"
 
 
 def launch_targets(program_root):

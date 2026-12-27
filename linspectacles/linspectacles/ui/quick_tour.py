@@ -74,16 +74,22 @@ class QuickTourDialog(QDialog):
         self.previous.setEnabled(index > 0)
         self.next.setEnabled(index < len(CHAPTERS)-1)
 
+def show_quick_tour(parent=None):
+    """Open the shared tour in the existing QApplication."""
+    from ..styles import DARK_STYLESHEET
+
+    dialog = QuickTourDialog(parent)
+    dialog.setStyleSheet(DARK_STYLESHEET)
+    dialog.exec()
+
+
 def run_quick_tour(program_root):
     from pathlib import Path
-    from ..styles import DARK_STYLESHEET
 
     app = QApplication([])
     app.setApplicationName(APP_NAME)
     icon_path = Path(program_root) / "assets" / "linspectacles-icon.png"
     if icon_path.is_file():
         app.setWindowIcon(QIcon(str(icon_path)))
-    dialog = QuickTourDialog()
-    dialog.setStyleSheet(DARK_STYLESHEET)
-    dialog.exec()
+    show_quick_tour()
     return 0

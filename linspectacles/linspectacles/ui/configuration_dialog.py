@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from ..distribution import readme_path
+from .about import make_about_links
 
 from PyQt6.QtCore import QEvent, QProcess, QSize, Qt, QUrl
 from PyQt6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPixmap
@@ -540,21 +540,7 @@ class ConfigurationDialog(ComponentInstallHost, AppletsConfigurationHost, Module
         license_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         about_layout.addWidget(license_label)
 
-        readme_url = QUrl.fromLocalFile(str(readme_path(program_root))).toString()
-        license_url = QUrl.fromLocalFile(str(program_root / "LICENSE")).toString()
-        issues_url = REPOSITORY.rstrip("/") + "/issues"
-        links = QLabel(
-            f"<a href='{readme_url}'>README</a> "
-            "&nbsp;·&nbsp; "
-            f"<a href='{license_url}'>License</a> "
-            "&nbsp;·&nbsp; "
-            f"<a href='{REPOSITORY}'>Repository</a> "
-            "&nbsp;·&nbsp; "
-            f"<a href='{issues_url}'>Issues</a>"
-        )
-        links.setOpenExternalLinks(True)
-        links.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        about_layout.addWidget(links)
+        about_layout.addWidget(make_about_links(program_root, self))
         about_layout.addStretch(1)
         tabs.addTab(about, "About")
 

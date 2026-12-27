@@ -8,7 +8,7 @@
 
 LinSpectacles is a modular Linux inspection ecosystem built around focused, read-only inspection utilities. While standalone-capable **[Applets](https://github.com/linspectacles/)** inspect Linux subsystems independently, **LinSpectacles Hub** provides an optional integrated workbench for discovering, organizing and using them together, with optional **Hub Modules** available to extend the workbench itself.
 
-Current release: **0.3.9**
+Current release: **0.4.0**
 
 Repository: <https://github.com/linspectacles/linspectacles-hub>
 
@@ -156,7 +156,7 @@ Right-clicking an applet offers **Launch Standalone...** and, where supported, *
 
 ### Documentation, Help and Configuration
 
-Hub has been designed to be intuitive, button-driven and with a single source of truth: **F1** opens this documentation directly. **Configuration → About** provides README, License, Repository and Issues links. Enabled modules may contribute compact contextual actions above **Launch Standalone...**; Encyclopedia's **What's This?** uses this surface.
+Hub has been designed to be intuitive, button-driven and with a single source of truth: **F1** opens this documentation directly. **Configuration → About** provides Quick Tour, License, README, Repository and Issues links. Enabled modules may contribute compact contextual actions above **Launch Standalone...**; Encyclopedia's **What's This?** uses this surface.
 
 **Source — Portable** stores host preferences beneath the Hub tree:
 
@@ -344,7 +344,7 @@ brunonlinespace
 
 LinSpectacles Hub is licensed under the **GNU General Public License v3.0 or later**.
 
-See `linspectacles/LICENSE` for the complete license text.
+See `LICENSE` for the complete license text.
 
 Copyright © 2026 Bruno G. Machado (**[brunonlinespace](https://github.com/brunonlinespace/)**).
 

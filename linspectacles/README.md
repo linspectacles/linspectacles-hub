@@ -4,12 +4,19 @@
 
 > Repository front page: [`../README.md`](../README.md)
 
-**Version 0.3.9** · Organisation ID: **linspectacles** · Publisher/editor: **brunonlinespace** · GPLv3-or-later
+**Version 0.4.0** · Organisation ID: **linspectacles** · Publisher/editor: **brunonlinespace** · GPLv3-or-later
 
 **Expose. Explore. Explain.**
 
 Dark-only, read-only Linux inspection utilities with removable standalone applets and an optional Portable/Integrated source Hub runtime.
 
+
+### 0.4.0 — source and RPM packaging separation
+
+- Moves the single LICENSE to the distribution root and adopts the supplied public README.
+- Removes the source-owned RPM packaging directory; RPM Factory 6 owns the spec, launcher, desktop entry, AppStream metadata and preparation.
+- Adds the existing offline Quick Tour to both About surfaces, ordered Quick Tour, License, README, Repository, Issues.
+- Preserves CLI, component discovery, acceptance rules, SDKs, styling and runtime behavior.
 
 ### 0.3.9 — CLI and integration corrections
 
