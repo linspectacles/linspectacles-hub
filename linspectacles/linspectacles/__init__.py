@@ -9,4 +9,4 @@ PUBLISHER = "brunonlinespace"
 ORGANIZATION_URL = "https://github.com/linspectacles/"
 REPOSITORY = "https://github.com/linspectacles/linspectacles-hub"
 
-VERSION = "0.4.1"
+VERSION = "0.4.2"

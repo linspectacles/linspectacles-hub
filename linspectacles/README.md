@@ -4,12 +4,18 @@
 
 > Repository front page: [`../README.md`](../README.md)
 
-**Version 0.4.1** · Organisation ID: **linspectacles** · Publisher/editor: **brunonlinespace** · GPLv3-or-later
+**Version 0.4.2** · Organisation ID: **linspectacles** · Publisher/editor: **brunonlinespace** · GPLv3-or-later
 
 **Expose. Explore. Explain.**
 
 Dark-only, read-only Linux inspection utilities with removable standalone applets and an optional Portable/Integrated source Hub runtime.
 
+
+### 0.4.2 — effective CLI applet groups
+
+- Resolves default and custom Applet Organizer layers from the preferred installed Organizer and saved assignments. User assignments replace defaults; installed applets are counted once per logical ID.
+- Orders the APPLETS help and README options as `-a`, `-aa`, `-ag`, `-al`, `-ar`, `-as`, `-o`, `-og`, `-os`, `-g`, `-s`.
+- Updates the related documentation only; no changes to runtime, GUI styling or packaging.
 
 ### 0.4.1 — CLI applet launch and groups
 

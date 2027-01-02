@@ -105,26 +105,26 @@ def standalone(paths, identifier):
 def applet_group(paths, name=None):
     from .cli_groups import read_groups
     config = _config(paths)
-    groups = read_groups(paths, config, _registry(paths, "module"))
+    registry = _registry(paths, "applet")
+    groups = read_groups(paths, config, _registry(paths, "module"), registry)
     if name is None:
         if not groups:
-            print("No user-defined Applet Organizer groups. Assign a custom Layer in Configuration → Applets.")
+            print("No Applet Organizer groups.")
         else:
             for group, members in groups.items():
                 print(f"{group}: {', '.join(members) if members else '(empty)'}")
         return 0
     name = name.strip()
     if name not in groups:
-        raise ValueError(f"No user-defined Applet Organizer group {name!r}. Use -g to list groups.")
+        raise ValueError(f"No Applet Organizer group {name!r}. Use -g to list groups.")
     members = groups[name]
     if not members:
         print(f"Group {name!r} is empty.")
         return 0
-    registry = _registry(paths, "applet")
     failures = 0
     for logical in members:
         try:
-            # Saved group members are exact logical IDs, NEVER aliases.
+            # Group members are exact logical IDs, NEVER aliases.
             candidates = registry.manifests_for(logical)
             if not candidates:
                 raise ValueError(f"Applet not installed: {logical}")

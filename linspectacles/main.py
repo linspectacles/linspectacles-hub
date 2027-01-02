@@ -42,15 +42,15 @@ APPLETS
        --applet user-folder          Open User applets folder
        --applet APPLET_ID            Open applet in Hub
   -aa, --applet-add FILEPATH.zip     Install or update a User applet
+  -ag, --applet-group [GROUP]        List effective groups or launch a group standalone
   -al, --applet-list                 List installed applets
   -ar, --applet-remove APPLET_ID     Remove only the User applet copy
   -as, --applet-standalone APPLET_ID Launch standalone, without opening Hub
   -o,  --open APPLET_ID              Open applet in Hub
-  -os, --open-standalone APPLET_ID   Launch standalone, without opening Hub
-  -s,  --standalone APPLET_ID        Launch standalone, without opening Hub
-  -ag, --applet-group [GROUP]        List user-defined groups or launch a group standalone
   -og, --open-group [GROUP]          Same as --applet-group
+  -os, --open-standalone APPLET_ID   Launch standalone, without opening Hub
   -g,  --group [GROUP]               Same as --applet-group
+  -s,  --standalone APPLET_ID        Launch standalone, without opening Hub
 
 MODULES
   -m,  --module                      List installed Hub Modules
@@ -77,8 +77,8 @@ Logical applet IDs enable/disable all copies; source-qualified IDs address one.
 Standalone launch respects preferred source, independently of Hub enablement.
 Opening applets accepts full IDs or generated aliases (first three characters
 of the first and last ID particles; e.g. problem-finder -> profin).
-Use full IDs if aliases collide. Group commands use saved custom Applet
-Organizer groups only; quote group names containing spaces.
+Use full IDs if aliases collide. Group commands use Applet Organizer layers, with saved user assignments
+overriding defaults; quote group names containing spaces.
 
 Repository:
   https://github.com/linspectacles/linspectacles-hub"""
