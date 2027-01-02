@@ -78,10 +78,12 @@ def open_readme(program_root):
     return _open_file(readme_path(program_root))
 
 
-def standalone(paths, identifier):
-    registry = _registry(paths, "applet")
-    config = PortableConfig(paths.program_root, paths.config_file)
-    candidates = _matches(registry, "applet", identifier)
+def resolve_open_applet(paths, identifier):
+    from .cli_aliases import resolve_launch_id
+    return resolve_launch_id(_registry(paths, "applet"), identifier)
+
+
+def _launch_standalone(registry, config, candidates):
     manifest = config.resolve_applet_presentation(candidates)[0]
     launcher = (manifest.directory / manifest.standalone).resolve()
     if not registry._inside(manifest.directory, launcher) or not launcher.is_file():
@@ -89,7 +91,49 @@ def standalone(paths, identifier):
     subprocess.Popen([sys.executable, str(launcher)], cwd=manifest.directory,
                      start_new_session=True)
     print(f"Launched standalone: {manifest.name} ({manifest.source}, {manifest.version})")
+
+
+def standalone(paths, identifier):
+    from .cli_aliases import resolve_launch_id
+    registry = _registry(paths, "applet")
+    config = PortableConfig(paths.program_root, paths.config_file)
+    candidates = _matches(registry, "applet", resolve_launch_id(registry, identifier))
+    _launch_standalone(registry, config, candidates)
     return 0
+
+
+def applet_group(paths, name=None):
+    from .cli_groups import read_groups
+    config = _config(paths)
+    groups = read_groups(paths, config, _registry(paths, "module"))
+    if name is None:
+        if not groups:
+            print("No user-defined Applet Organizer groups. Assign a custom Layer in Configuration → Applets.")
+        else:
+            for group, members in groups.items():
+                print(f"{group}: {', '.join(members) if members else '(empty)'}")
+        return 0
+    name = name.strip()
+    if name not in groups:
+        raise ValueError(f"No user-defined Applet Organizer group {name!r}. Use -g to list groups.")
+    members = groups[name]
+    if not members:
+        print(f"Group {name!r} is empty.")
+        return 0
+    registry = _registry(paths, "applet")
+    failures = 0
+    for logical in members:
+        try:
+            # Saved group members are exact logical IDs, NEVER aliases.
+            candidates = registry.manifests_for(logical)
+            if not candidates:
+                raise ValueError(f"Applet not installed: {logical}")
+            _launch_standalone(registry, config, candidates)
+        except (OSError, ValueError, RuntimeError) as exc:
+            failures += 1
+            print(f"linspectacles: {logical}: {exc}", file=sys.stderr)
+    print(f"Group {name!r}: {len(members) - failures} launched; {failures} failed.")
+    return 1 if failures else 0
 
 
 def _assert_user_store(registry):

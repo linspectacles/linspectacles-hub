@@ -8,7 +8,7 @@
 
 LinSpectacles is a modular Linux inspection ecosystem built around focused, read-only inspection utilities. While standalone-capable **[Applets](https://github.com/linspectacles/)** inspect Linux subsystems independently, **LinSpectacles Hub** provides an optional integrated workbench for discovering, organizing and using them together, with optional **Hub Modules** available to extend the workbench itself.
 
-Current release: **0.4.0**
+Current release: **0.4.1**
 
 Repository: <https://github.com/linspectacles/linspectacles-hub>
 
@@ -248,7 +248,6 @@ The installed Hub command is `linspectacles`. Run it without arguments to launch
 | `-l` | `--launch` | Launch Dashboard |
 | `-r` | `--refresh` | Rediscover components in the running Hub, without scanning Linux |
 | `-rs` | `--restart` | Gracefully restart the running Hub, not the operating system |
-| `-s` | `--shortcuts` | List built-in Hub keyboard shortcuts |
 | `-v` | `--version` | Show the Hub version |
 
 ### Configuration
@@ -277,8 +276,16 @@ Migration accepts `-copy-applets` and/or `-copy-modules` to copy the correspondi
 | `-o` | `--open APPLET_ID` | Open an enabled applet in the Hub; equivalent to `--applet APPLET_ID` |
 | `-as` | `--applet-standalone APPLET_ID` | Launch the selected installed applet standalone, without starting the Hub |
 | `-os` | `--open-standalone APPLET_ID` | Equivalent to `--applet-standalone APPLET_ID` |
+| `-s` | `--standalone APPLET_ID` | Equivalent to `--applet-standalone APPLET_ID` |
+| `-ag` | `--applet-group [GROUP]` | List saved custom Applet Organizer groups, or launch each member standalone |
+| `-og` | `--open-group [GROUP]` | Equivalent to `--applet-group` |
+| `-g` | `--group [GROUP]` | Equivalent to `--applet-group` |
 
 Logical applet IDs enable/disable all installed copies; source-qualified instance IDs can address a particular copy. Standalone launch follows the preferred component source and is independent of Hub enablement.
+
+Applet launch commands accept a full ID, a source-qualified instance ID or an automatically generated alias: the first three characters of the first and last logical ID particles (for example, `problem-finder` → `profin` and `power-thermal-inspector` → `powins`). Full IDs take priority; if an alias is ambiguous, use a full ID. Aliases are not accepted for component-management operations.
+
+Group commands require the Applet Organizer module to be installed. They use only user-defined groups saved by that module, not its built-in layers. Run `linspectacles -g` to list them or `linspectacles -g "My Group"` to open the installed members in separate standalone windows. Missing or unlaunchable members are reported without preventing the remaining members from launching.
 
 ### Hub Modules
 
@@ -299,6 +306,7 @@ Logical applet IDs enable/disable all installed copies; source-qualified instanc
 | `-h`, `--help` | Terminal help |
 | `--help readme` | Open the public root README |
 | `--help tour` | Open the offline Quick Tour dialog |
+| `-h shortcuts`, `--help shortcuts` | List built-in Hub keyboard shortcuts |
 
 The Quick Tour opens on demand; it does not change startup behaviour or contextual applet help.
 

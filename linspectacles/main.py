@@ -22,7 +22,6 @@ HUB
   -l,  --launch                      Launch Dashboard (also the default)
   -r,  --refresh                     Rediscover installed components in running Hub
   -rs, --restart                     Restart the running Hub (not Linux)
-  -s,  --shortcuts                   List built-in Hub keyboard shortcuts
   -v,  --version                     Show Hub version
 
 CONFIG
@@ -48,6 +47,10 @@ APPLETS
   -as, --applet-standalone APPLET_ID Launch standalone, without opening Hub
   -o,  --open APPLET_ID              Open applet in Hub
   -os, --open-standalone APPLET_ID   Launch standalone, without opening Hub
+  -s,  --standalone APPLET_ID        Launch standalone, without opening Hub
+  -ag, --applet-group [GROUP]        List user-defined groups or launch a group standalone
+  -og, --open-group [GROUP]          Same as --applet-group
+  -g,  --group [GROUP]               Same as --applet-group
 
 MODULES
   -m,  --module                      List installed Hub Modules
@@ -62,6 +65,7 @@ HELP
   -h,  --help                        Show terminal help
        --help readme                 Open public README
        --help tour                   Open Quick Tour dialog
+       --help shortcuts              List built-in Hub keyboard shortcuts
 
 INTEGRATION
        --component-info              Print Suite Pythoine component JSON
@@ -71,6 +75,10 @@ Close the Hub before terminal changes to settings, components or runtime.
 Add/remove and migration require confirmation. Package-managed files are read-only.
 Logical applet IDs enable/disable all copies; source-qualified IDs address one.
 Standalone launch respects preferred source, independently of Hub enablement.
+Opening applets accepts full IDs or generated aliases (first three characters
+of the first and last ID particles; e.g. problem-finder -> profin).
+Use full IDs if aliases collide. Group commands use saved custom Applet
+Organizer groups only; quote group names containing spaces.
 
 Repository:
   https://github.com/linspectacles/linspectacles-hub"""
@@ -90,14 +98,13 @@ def component_info():
 def _parse(argv):
     parser = HubArgumentParser(prog="linspectacles", add_help=False, allow_abbrev=False)
     actions = parser.add_mutually_exclusive_group()
-    actions.add_argument("-h", "--help", nargs="?", choices=("readme", "tour"), const=True)
+    actions.add_argument("-h", "--help", nargs="?", choices=("readme", "tour", "shortcuts"), const=True)
     actions.add_argument("-v", "--version", action="store_true")
     actions.add_argument("--component-info", action="store_true")
     actions.add_argument("-d", "--diagnostics", action="store_true")
     actions.add_argument("-l", "--launch", action="store_true")
     actions.add_argument("-r", "--refresh", action="store_true")
     actions.add_argument("-rs", "--restart", action="store_true")
-    actions.add_argument("-s", "--shortcuts", "--list-shortcuts", action="store_true")
     actions.add_argument("-c", "--config", nargs="*")
     actions.add_argument("-cm", "--config-migration", nargs="?", const=True,
                          choices=("portable", "integrated"))
@@ -105,7 +112,10 @@ def _parse(argv):
     actions.add_argument("-aa", "--applet-add")
     actions.add_argument("-al", "--applet-list", "--list-applets", action="store_true")
     actions.add_argument("-ar", "--applet-remove")
-    actions.add_argument("-as", "--applet-standalone", "-os", "--open-standalone", dest="standalone")
+    actions.add_argument("-as", "--applet-standalone", "-os", "--open-standalone",
+                         "-s", "--standalone", dest="standalone")
+    actions.add_argument("-ag", "--applet-group", "-og", "--open-group",
+                         "-g", "--group", dest="group", nargs="?", const=True)
     actions.add_argument("-o", "--open", dest="open_applet")
     actions.add_argument("-m", "--module", nargs="*")
     actions.add_argument("-ma", "--module-add")
@@ -143,6 +153,8 @@ def _parse(argv):
     for value in (o.open_applet, o.standalone, o.applet_add, o.applet_remove, o.module_add, o.module_remove):
         if value is not None and not value.strip():
             parser.error("a nonempty component ID or file path is required")
+    if isinstance(o.group, str) and not o.group.strip():
+        parser.error("a nonempty group name is required")
     return o
 
 
@@ -181,7 +193,7 @@ def _dispatch(o):
     info = None
     if o.diagnostics:
         info = "diagnostics"
-    elif o.shortcuts:
+    elif o.help == "shortcuts":
         info = "list-shortcuts"
     elif o.applet_list or o.applet == []:
         info = "list-applets"
@@ -206,6 +218,8 @@ def _dispatch(o):
     from linspectacles import cli_commands as commands
     if o.standalone is not None:
         return commands.standalone(paths, o.standalone)
+    if o.group is not None:
+        return commands.applet_group(paths, None if o.group is True else o.group)
     if o.config_migration:
         return commands.migrate(paths, None if o.config_migration is True else o.config_migration,
                                 o.copy_applets, o.copy_modules)
@@ -229,6 +243,9 @@ def _dispatch(o):
         else:
             print(reply.get("message", "Hub request completed."), file=sys.stdout if reply["ok"] else sys.stderr)
             return 0 if reply["ok"] else 1
+
+    if o.open_applet is not None:
+        o.open_applet = commands.resolve_open_applet(paths, o.open_applet)
 
     # Qt must not interpret Hub-only arguments.
     sys.argv[:] = [sys.argv[0]]

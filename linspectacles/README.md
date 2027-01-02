@@ -4,12 +4,20 @@
 
 > Repository front page: [`../README.md`](../README.md)
 
-**Version 0.4.0** · Organisation ID: **linspectacles** · Publisher/editor: **brunonlinespace** · GPLv3-or-later
+**Version 0.4.1** · Organisation ID: **linspectacles** · Publisher/editor: **brunonlinespace** · GPLv3-or-later
 
 **Expose. Explore. Explain.**
 
 Dark-only, read-only Linux inspection utilities with removable standalone applets and an optional Portable/Integrated source Hub runtime.
 
+
+### 0.4.1 — CLI applet launch and groups
+
+- Unifies standalone applet launch under `-as`, `-os`, `-s` and their long forms.
+- Generates launch aliases from discovered logical IDs, with exact-ID priority and ambiguity detection.
+- Adds `-ag`, `-og`, `-g` and their long forms for saved custom Applet Organizer groups; launches members independently without loading the Hub or modifying Organizer settings.
+- Moves the terminal keyboard shortcut reference to `-h shortcuts`; removes the old shortcut-listing options.
+- Updates the CLI reference and Quick Tour only; preserves Factory 6 packaging, runtime and GUI behavior.
 
 ### 0.4.0 — source and RPM packaging separation
 
